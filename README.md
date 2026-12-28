@@ -11,6 +11,14 @@
 
 The spaces are original interpretations. All performers are fictional. The improvisation engine plans a bar at a time using each player's traits, harmony and recent notes.
 
+## Live sets
+
+Under **Band**, choose a band and enable **Play the live set**. Pick an opener or press **Play** to start at the top. Each of the 27 bands has a six-song set drawn from the 51 CC0 originals. Custom lineups use free jams.
+
+The players trade solos and sometimes stretch a chorus. Between songs they improvise over a chord change, shift the tempo and preview the next melody. Press **Segue** or select a song during playback to cue a change at the next four-bar boundary. The last tune ends with a final chord.
+
+Edit the running orders in `data/setlists.js`. Run `node tests/concert.mjs` to check every set and the manual cues.
+
 ## Development
 
 Serve this folder with `python3 -m http.server 8940 --bind 127.0.0.1` and open http://localhost:8940/. No build or API keys are required. WebGL and Web Audio are required. The first performance may download a 32 MB SoundFont. Use HTTPS or localhost for AudioWorklet and MIDI.

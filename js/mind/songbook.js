@@ -41,28 +41,42 @@ export function songBand(song,cast,seed=1){
   b.story=arrangement(b,bars);
   return b;
 }
-function* arrangement(b,bars){
+export function* arrangement(b,bars,live=null){
   const {song}=b;
   const players=b.players.filter(p=>p.roles.includes('lead'));
-  const front=players[0]??b.players.find(p=>!p.info.kit&&p.info.family!=='drums');
-  const reply=players.find(p=>p!==front&&p.roles[0]!=='bass');
+  const front=live?.front??players[0]??b.players.find(p=>!p.info.kit&&p.info.family!=='drums');
+  const reply=live?.reply??players.find(p=>p!==front&&p.roles[0]!=='bass');
   const sections=[...song.form].flatMap(c=>Array.from({length:4},(_,i)=>4*(c.charCodeAt(0)-65)+i));
   const cycle=bars.map((_,i)=>i);
   const plan=[
     ['Theme',sections,.55],['Solo',cycle,.78],['Return',cycle,.68]
   ];
   let solo=reply??front;
+  if(live && live.stretch)plan.splice(2,0,['Solo',cycle,.87]);
   for(const [label,order,level] of plan){
     b.formAt=b.n;
     b.form=order.map(i=>bars[i].chord);
     b.melody={bars:order.length,notes:order.flatMap((i,j)=>bars[i].notes.map(n=>({...n,t:n.t+j*b.beats})))};
     for(const [j,i] of order.entries()){
-      const request=b.asked('solo');
+      if(live && !j && label==='Solo' && b.last?.phase==='solo')solo=front;
+      const request=live?null:b.asked('solo');
       if(request)solo=b.by.get(request.who)??solo;
       const open=label==='Solo',back=label==='Return',phrase=Math.floor(j/4);
+      if(open && live) {
+        const wish=b.asked('solo');
+        if(wish)solo=b.by.get(wish.who)??solo;
+        else if(j>0 && j%4===0 && live.trade)solo=solo===front?(reply??front):front;
+      }
       const singer=open?solo:(!back&&phrase%2===1&&reply?reply:front);
-      const energy=level+.07*(j%4)/3;
+      let energy=level+.07*(j%4)/3;
+      if(live) {
+        if(b.asked('peak')) live.lift=b.n+8;
+        energy=Math.min(.98,energy*live.level+(b.n<live.lift?.2:0));
+      }
       const parts=b.support(singer?.id,energy);
+      if(live && open && singer?.info.family==='drums')parts[singer.id]={role:singer.roles[0],level:.95};
+      if(live && open && j%4===0 && j && singer && singer.id!==b.lead)
+        b.cue(b.lead,singer.id,'nod',b.name(singer.id)+' answers');
       if(singer&&!open){
         parts[singer.id]={role:'lead',play:b.sing(j,singer),gain:1.14};
         if(reply&&back&&i>=4&&reply.info.family!=='drums'){
@@ -71,9 +85,11 @@ function* arrangement(b,bars){
       }
       if(!j)b.say(open?(singer?b.name(singer.id)+' takes a chorus':'Open chorus'):back?'Back to the theme':song.title);
       yield {parts,lead:singer?.id,energy,phase:open?'solo':'head',
+        section:label,sectionBar:j,sectionLength:order.length,
         why:label+' · '+String.fromCharCode(65+Math.floor(i/4))+' · '+(j+1)+'/'+order.length};
     }
   }
+  if(live && !live.closer)return;
   // Land on the closing harmony together, with space for the room to decay.
   const home=bars.at(-1).chord, parts={};
   for(const p of b.players){

@@ -32,3 +32,15 @@
 #changes .current {background:var(--accent);color:white}
 #original a {font-size:14px;color:var(--accent-ink)}
 #linkSong {margin-left:14px}
+#setPanel {margin:14px 0 18px}
+#setPanel .hint {margin:4px 0 9px}
+#runningOrder {display:grid;gap:3px}
+#runningOrder button {display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:6px;border:1px solid transparent;border-radius:8px;padding:7px 9px;background:var(--surface);text-align:left;font-size:13px}
+#runningOrder b {font-weight:550}
+#runningOrder span,#runningOrder small {font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#runningOrder [aria-current=true] {background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
+#runningOrder .queued {border:1px dashed var(--accent)}
+#runningOrder button:not(:disabled):hover {border-color:var(--accent)}
+#runningOrder :disabled {cursor:default}
+#mode {grid-template-columns:1fr 1fr;grid-template-rows:auto auto;grid-auto-flow:row}
+#mode :disabled,#skip:disabled {opacity:.48;cursor:default}

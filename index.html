@@ -24,11 +24,18 @@
   </header>
   <div class="tab" data-t="band">
     <section><h2>Studio sessions</h2><div id="sessions"></div><p class="hint">Choose a room and its band, or use Room to move your current group.</p></section>
-    <section><h2>Who plays</h2><label class="r"><span>Band</span><select id="bands"></select></label><p id="bandnote" class="hint"></p><div id="cast"></div>
+    <section><h2>Who plays</h2><label class="r"><span>Band</span><select id="bands"></select></label><p id="bandnote" class="hint"></p><div id="setPanel" hidden>
+        <label class="tick"><input type="checkbox" id="useSet"> Play the live set</label>
+        <p id="setCue" role="status" class="hint"></p>
+        <div id="runningOrder" aria-label="Setlist"></div>
+      </div><div id="cast"></div>
       <div class="add"><label class="r"><span>Add</span><select id="add"></select></label><button id="surprise" type="button" class="quiet">Surprise me</button></div></section>
   </div>
   <div class="tab" data-t="music">
-    <section><div class="seg" id="mode" role="radiogroup" aria-label="What to play"><button type="button" data-m="jam">Improvise</button><button type="button" data-m="original">Originals</button><button type="button" data-m="score">Sheet music</button></div></section>
+    <section><div class="seg" id="mode" role="radiogroup" aria-label="What to play"><button type="button" data-m="concert" id="setMode">Live set</button><button type="button" data-m="jam">Improvise</button><button type="button" data-m="original">Originals</button><button type="button" data-m="score">Sheet music</button></div></section>
+    <section id="setHelp" hidden><h2>Live set</h2>
+      <p class="hint">The same band plays six originals without stopping. Click a musician to request a solo. Segue cues the next tune at a four-bar boundary.</p>
+      <button type="button" class="quiet" id="seeSet">See the setlist</button></section>
     <div id="original" hidden>
       <section><h2>51 originals</h2><label class="r"><span>Genre</span><select id="songGenre"></select></label>
         <div id="tunes"></div><p class="hint">Choose a song to load its band. Press Play to start, or Next for another song.</p>

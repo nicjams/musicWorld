@@ -1,3 +1,5 @@
+import {Concert} from './mind/concert.js';
+import {SETS} from '../data/setlists.js';
 import {SONGS} from '../data/originals.js';
 import {lineup,chart,songBand} from './mind/songbook.js';
 // Music World: the page. Venues runs underneath as it is; its house band is replaced by ours, its clock follows our
@@ -20,7 +22,7 @@ import { HOUSE } from '../data/house.js';
 
 const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; }, pick = (l) => l[Math.floor(Math.random() * l.length)];
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('musicWorld.public.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('musicWorld.public.' + k, JSON.stringify(v)); } catch { /* a private window */ } } }, ALL = { ...PLAYERS, ...HOUSE };
-const S = { tab: 'band', band: BANDS[0].id, cast: null, mode: 'jam', protocol: 'peak', options: {}, style: 'jam', key: 9, scale: 'mixolydian', tempo: 0, on: true, after: true, speed: 1, art: '', lights: 'auto', names: true, talk: true, typing: true, mine: 'rhodes', ...store.get('settings', {}) }, save = () => store.set('settings', { ...S, sit: undefined });
+const S = { tab: 'band', band: BANDS[0].id, cast: null, mode: 'concert', protocol: 'peak', options: {}, style: 'jam', key: 9, scale: 'mixolydian', tempo: 0, on: true, after: true, speed: 1, art: '', lights: 'auto', names: true, talk: true, typing: true, mine: 'rhodes', ...store.get('settings', {}) }, save = () => store.set('settings', { ...S, sit: undefined });
 let sitting = false;
 
 // ---------------------------------------------------------------- the room: Venues, with its own page's elements in ours
@@ -36,7 +38,11 @@ async function audio() { if (!R.on) { houseButton.click(); for (let i = 0; i < 6
 // ---------------------------------------------------------------- who plays
 const person = (id, instrument) => { const p = ALL[id], i = instrument && INSTRUMENTS[instrument] ? instrument : p.plays[0]; return { ...p, id, instrument: i, info: INSTRUMENTS[i], tone: { ...(p.tone || {}), gm: i === p.plays[0] ? p.tone?.gm : undefined }, short: p.name.split(' ').pop() }; };
 let cast = []; const bandOf = (id) => BANDS.find((b) => b.id === id);
-function call(list, { keep = false } = {}) { cast = list.map(([id, i]) => person(id, i)); S.cast = cast.map((p) => [p.id, p.instrument]); if (!keep) S.band = null; save(); drawCast(); seat(); if (show.playing) restart(); }
+function call(list, { keep = false } = {}) { cast = list.map(([id, i]) => person(id, i)); S.cast = cast.map((p) => [p.id, p.instrument]); if (!keep) {
+    S.band = null;
+    if(S.mode==='concert')S.mode='jam';
+  }
+  save(); drawCast(); drawSet(); seat(); if (show.playing) restart(); }
 const extra = () => { const l = []; if (S.mode === 'jam' && S.protocol === 'conduct') l.push({ id: 'conductor', name: 'Conductor', instrument: 'conductor', info: INSTRUMENTS.conductor, look: { style: 'wild', hair: '#cfcac2', shirt: '#101116', pants: '#101116', jacket: '#101116' }, tone: {} }); if (sitting) l.push({ id: 'you', name: 'You', instrument: S.mine, info: INSTRUMENTS[S.mine], look: { style: 'short', hair: '#3a2a1e', shirt: '#2f6fde' }, tone: {}, plays: [S.mine] }); return l; };
 function seat() { stage.arrange([...cast, ...extra()]); for (const [i, p] of stage.list.entries()) { const s = stage.world?.k.spots; if (!s || !stage.room) continue; const at = stage.places(stage.list.filter((q) => q.instrument !== 'conductor')).get(p.id); if (!at) continue; const n = 'world-' + p.id, had = s.find((x) => x.name === n), o = { name: n, role: n, at: [at.x, at.y, at.z], face: at.face, scale: stage.room.scale }; if (had) Object.assign(had, o); else s.push(o); void i; } voices(); tags(); }
 async function voices() { if (!R.c) return; await sound.start(R.c, R.bus); const list = stage.list.filter((p) => p.instrument !== 'conductor'), at = stage.room ? stage.places(list) : new Map(); for (const id of [...sound.voices.keys()]) { const p = list.find((x) => x.id === id); if (!p || p.instrument !== sound.voices.get(id).who.instrument) sound.leave(id); } await Promise.all(list.map(async (p) => { const x = (at.get(p.id)?.x || 0) / Math.max(3, (stage.room?.w || 8) / 2) * 0.75; if (sound.voices.has(p.id)) return sound.mix(p.id, x, 1); try { await sound.join({ ...p, roles: p.info.roles }, { x, bpm: show.bpm || 100 }); } catch (e) { console.error(p.name, e); } })); }
@@ -45,7 +51,7 @@ function drawCast() {
 }
 const FAM = { drums: 'Drums', strings: 'Strings', bowed: 'Bowed', winds: 'Winds', brass: 'Brass', voice: 'Voice', keys: 'Keyboards', mallets: 'Mallets' }, instruments = (now, first = []) => (first.length ? `<optgroup label="Their own">${first.map((i) => `<option value="${i}"${i === now ? ' selected' : ''}>${esc(INSTRUMENTS[i].name)}</option>`).join('')}</optgroup>` : '') + Object.entries(FAM).map(([f, n]) => `<optgroup label="${n}">${Object.entries(INSTRUMENTS).filter(([i, x]) => x.family === f && i !== 'conductor' && !first.includes(i)).map(([i, x]) => `<option value="${i}"${i === now ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join(''), options = (p) => instruments(p.instrument, p.plays);
 $('#bands').innerHTML = '<option value="">Your own</option>' + [['Bands', (b) => !b.imagined], ['Special ensembles', (b) => b.imagined]].map(([n, f]) => `<optgroup label="${n}">${BANDS.filter(f).map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join('')}</optgroup>`).join('');
-$('#bands').onchange = (e) => { const b = bandOf(e.target.value); if (b) hire(b); }; function hire(b, quiet) { if(S.mode==='original')S.mode='jam'; S.band = b.id; const t = b.tune || {}; if (!quiet && STYLES[t.style]) { S.style = t.style; S.key = keyOf(t.key ?? S.key); S.scale = t.mode || S.scale; S.tempo = t.tempo || 0; if (b.protocols?.[0] && PROTOCOLS[b.protocols[0]]) { S.protocol = b.protocols[0]; S.options = {}; } } call(b.players.map((id) => [id, b.seats?.[id]]), { keep: true }); drawMusic(); }
+$('#bands').onchange = (e) => { const b = bandOf(e.target.value); if (b) hire(b); }; function hire(b, quiet) { firstTune=0; S.mode='concert'; S.band = b.id; const t = b.tune || {}; if (!quiet && STYLES[t.style]) { S.style = t.style; S.key = keyOf(t.key ?? S.key); S.scale = t.mode || S.scale; S.tempo = t.tempo || 0; if (b.protocols?.[0] && PROTOCOLS[b.protocols[0]]) { S.protocol = b.protocols[0]; S.options = {}; } } call(b.players.map((id) => [id, b.seats?.[id]]), { keep: true }); drawMusic(); }
 const GENRE = { jam: 'Jam', jazz: 'Jazz', rock: 'Rock', blues: 'Blues', 'funk-soul': 'Funk and soul', 'bluegrass-country': 'Bluegrass and country', classical: 'Classical', electronic: 'Electronic', house: 'House players' }; $('#add').innerHTML = '<option value="">a musician…</option>' + Object.entries(GENRE).map(([g, n]) => `<optgroup label="${n}">${Object.entries(ALL).filter(([, p]) => p.folder === g).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([id, p]) => `<option value="${id}">${esc(p.name)} · ${esc(INSTRUMENTS[p.plays[0]].name.toLowerCase())}</option>`).join('')}</optgroup>`).join('');
 $('#add').onchange = (e) => { const id = e.target.value; e.target.value = ''; if (id && !cast.some((p) => p.id === id) && cast.length < 10) call([...cast.map((p) => [p.id, p.instrument]), [id]]); };
 $('#surprise').onclick = () => { if(S.mode==='original')S.mode='jam'; const by = (r) => Object.keys(PLAYERS).filter((id) => INSTRUMENTS[PLAYERS[id].plays[0]].roles[0] === r), l = [pick(by('drums')), pick(by('bass')), pick(by('chords')), pick(by('lead'))]; if (Math.random() < 0.6) { const x = pick(by('lead')); if (!l.includes(x)) l.push(x); } const s = pick(Object.keys(STYLES).filter((k) => k !== 'free' && k !== 'chamber')); S.style = s; S.key = Math.floor(Math.random() * 12); S.scale = pick(Object.keys(STYLES[s].forms)); S.tempo = 0; S.protocol = pick(Object.keys(PROTOCOLS)); S.options = {}; call(l.map((id) => [id])); drawMusic(); };
@@ -94,15 +100,81 @@ function nextSong(){
   choose(SONGS[(SONGS.indexOf(selected)+1)%SONGS.length]);
 }
 
+// Setlist selection changes the program, never the musicians during a song.
+let firstTune=0;
+const setPanel=$('#setPanel'),setRows=$('#runningOrder'),setCue=$('#setCue');
+function drawSet(){
+  const set=SETS[S.band];
+  setPanel.hidden=!set;
+  $('#setMode').disabled=!set;
+  $('#setHelp').hidden=S.mode!=='concert';
+  const active=S.mode==='concert'&&!!set;
+  $('#skip').textContent='Next';
+  $('#skip').title=active?'Select the next opener':'On to something else';
+  $('#skip').disabled=false;
+  $('#useSet').checked=active;
+  if(!set)return;
+  if(setRows.dataset.band!==S.band){
+    firstTune=0;
+    setRows.dataset.band=S.band;
+    setRows.replaceChildren(...set.map((song,i)=>{
+      const row=el(`<button type="button"><span>${String(i+1).padStart(2,'0')}</span><b>${esc(song.title)}</b><small>${esc(STYLES[song.style].name)}</small></button>`);
+      row.onclick=()=>cueSong(i);
+      return row;
+    }));
+  }
+  reflectSet();
+}
+function reflectSet(c=null){
+  const set=SETS[S.band];
+  if(!set||S.mode!=='concert'){
+    setCue.textContent='Choose a song to start the set there.';
+    for(const row of setRows.children){row.removeAttribute('aria-current');row.classList.remove('queued');row.disabled=false;}
+    return;
+  }
+  $('#skip').textContent=c?'Segue':'Next';
+  $('#skip').title=c?'Finish the phrase and move to the next song':'Select the next opener';
+  const current=c?.index??firstTune;
+  const queued=c?.to??(c?show.band.destination:null);
+  for(const [i,row] of [...setRows.children].entries()){
+    row.setAttribute('aria-current',i===current?'true':'false');
+    row.classList.toggle('queued',i===queued);
+    row.disabled=c?.to!=null||c?.section==='Final chord';
+  }
+  $('#skip').disabled=current===set.length-1||queued!=null||c?.section==='Final chord';
+  setCue.textContent=!c?'Play from '+set[current].title+' · Select a different opener below.':
+    c.to!=null?'Segue into '+set[c.to].title:
+    queued!=null?'Queued for the next phrase · '+set[queued].title:
+    c.section+' · '+(current+1)+' of '+set.length+(current===set.length-1?' · Closer':'');
+}
+function setMode(active){
+  if(active&&!SETS[S.band])return;
+  S.mode=active?'concert':'jam';
+  queued=null;
+  save();drawMusic();seat();
+  if(show.playing)restart();
+}
+function cueSong(i){
+  if(show.playing&&show.band instanceof Concert){
+    if(show.band.segue(i))reflectSet(state?.concert??{index:show.band.index,section:'Theme'});
+    return;
+  }
+  firstTune=i;
+  setMode(true);
+}
+$('#useSet').onchange=e=>setMode(e.target.checked);
+$('#seeSet').onclick=()=>{tabTo('band');setPanel.scrollIntoView({block:'nearest'});};
+
 function drawMusic() {
+  drawSet();
   $('#original').hidden=S.mode!=='original';
   if(S.mode==='original')drawSongs();
   for (const b of document.querySelectorAll('#mode button')) { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', b.dataset.m === S.mode); } $('#jam').hidden = S.mode !== 'jam'; $('#score').hidden = S.mode !== 'score'; for (const b of document.querySelectorAll('#protocols button')) b.setAttribute('aria-pressed', b.dataset.p === S.protocol); const p = PROTOCOLS[S.protocol];
   $('#how').replaceChildren(el(`<div><p>${esc(p.how)}</p><p class="from">${esc(p.from)}</p></div>`), ...Object.entries(p.options || {}).map(([k, o]) => { const v = S.options[k] ?? o.value, r = o.flag ? el(`<label class="tick"><input type="checkbox"${v ? ' checked' : ''}> ${esc(o.name)}</label>`) : el(`<label class="r"><span>${esc(o.name)}</span><span style="display:flex;gap:8px;align-items:center"><input type="range" min="${o.min}" max="${o.max}" step="${o.step}" value="${v}"><output style="min-width:26px;text-align:right">${v}</output></span></label>`), i = r.querySelector('input'); i.oninput = () => { S.options[k] = o.flag ? i.checked : +i.value; const out = r.querySelector('output'); if (out) out.textContent = i.value; save(); }; return r; }));
   $('#mstyle').value = S.style; $('#mkey').value = S.key; const F = STYLES[S.style].forms; if (!F[S.scale]) S.scale = Object.keys(F)[0]; $('#mmode').value = S.scale; $('#mtempo').value = S.tempo || STYLES[S.style].bpm; $('#on').checked = S.on; $('#after').checked = S.after; signs();
 }
-for (const b of document.querySelectorAll('#mode button')) b.onclick = () => { if (b.dataset.m==='original') {choose(selected);return;}
-  if(S.mode==='original'&&show.playing)stop();
+for (const b of document.querySelectorAll('#mode button')) b.onclick = () => { if(b.dataset.m==='concert'){setMode(true);return;} if (b.dataset.m==='original') {choose(selected);return;}
+  if((S.mode==='original'||S.mode==='concert')&&show.playing)stop();
   S.mode = b.dataset.m; save(); drawMusic(); seat(); if (S.mode === 'score') shelf(); };
 $('#mstyle').onchange = (e) => { S.style = e.target.value; S.tempo = 0; save(); drawMusic(); live(); }; $('#mkey').onchange = (e) => { S.key = +e.target.value; save(); live(); }; $('#mmode').onchange = (e) => { S.scale = e.target.value; save(); drawMusic(); live(); }; $('#mtempo').oninput = (e) => { S.tempo = +e.target.value; save(); if (show.band?.tune) show.band.bpm = S.tempo; }; $('#on').onchange = (e) => { S.on = e.target.checked; save(); }; $('#after').onchange = (e) => { S.after = e.target.checked; save(); };
 const live = () => { if (show.playing && S.mode === 'jam') show.band.tune?.({ style: S.style, key: S.key, mode: S.scale, tempo: S.tempo || undefined }); };
@@ -113,30 +185,38 @@ let tab = null; const alpha = async () => (tab ||= await (await import('../instr
 async function openPiece(p, button) { for (const b of document.querySelectorAll('#shelf button')) b.setAttribute('aria-current', b === button); try { const bytes = p.bytes || new Uint8Array(await (await fetch('sheetMusic/' + p.play)).arrayBuffer()), midi = bytes[0] === 77 && bytes[1] === 84; score = readScore(bytes, p.title, midi ? null : await alpha()); piece = p; score.title = p.title; score.artist = (p.composer || score.artist || '').replace(/\s*\(.*/, ''); drawPiece(); if (show.playing) restart(); } catch (e) { console.error(e); say('That score could not be read'); } }
 function drawPiece() { $('#piece').hidden = !score; if (!score) return; const d = deal(score, cast), who = score.parts.map((_, i) => cast.find((p) => d.deal[p.id].includes(i))); $('#ptitle').textContent = score.title; $('#pinfo').textContent = `${score.artist ? score.artist + '. ' : ''}${score.keyName}, ${score.bars.length} bars.${d.left.length ? ` ${d.left.length === 1 ? 'One part has' : d.left.length + ' parts have'} no player.` : ''}`; $('#parts').replaceChildren(...score.parts.map((p, i) => el(`<div><span>${esc(p.name)}</span><span>${who[i] ? esc(`${who[i].name}, ${who[i].info.name.toLowerCase()}`) : 'nobody'}</span></div>`))); $('#speed').value = S.speed; }
 $('#castit').onclick = () => { const used = new Set(), stars = Object.keys(PLAYERS).filter((id) => ['classical', 'jazz'].includes(PLAYERS[id].folder)), list = []; for (const w of wants(score)) { if (list.length >= 10) break; if (INSTRUMENTS[w].voices > 4 && list.some(([, i]) => i === w)) continue; const id = [...stars, ...Object.keys(HOUSE)].find((x) => !used.has(x) && ALL[x].plays[0] === w) || [...Object.keys(HOUSE)].find((x) => !used.has(x) && INSTRUMENTS[ALL[x].plays[0]].family === INSTRUMENTS[w].family); if (id) { used.add(id); list.push([id, w]); } } call(list); drawPiece(); }; $('#speed').oninput = (e) => { S.speed = +e.target.value; save(); if (show.band instanceof Reading) show.band.tempo = S.speed; };
-addEventListener('dragover', (e) => e.preventDefault()); addEventListener('drop', async (e) => { e.preventDefault(); const f = e.dataTransfer?.files?.[0]; if (!f || !new RegExp(`(${ACCEPT.split(',').join('|').replaceAll('.', '\\.')})$`, 'i').test(f.name)) return; S.mode = 'score'; drawMusic(); shelf(); tabTo('music'); openPiece({ title: f.name.replace(/\.[^.]+$/, ''), composer: '', bytes: new Uint8Array(await f.arrayBuffer()) }); });
+addEventListener('dragover', (e) => e.preventDefault()); addEventListener('drop', async (e) => { e.preventDefault(); const f = e.dataTransfer?.files?.[0]; if (!f || !new RegExp(`(${ACCEPT.split(',').join('|').replaceAll('.', '\\.')})$`, 'i').test(f.name)) return; if(show.playing)stop(); S.mode = 'score'; drawMusic(); shelf(); tabTo('music'); openPiece({ title: f.name.replace(/\.[^.]+$/, ''), composer: '', bytes: new Uint8Array(await f.arrayBuffer()) }); });
 
 // ---------------------------------------------------------------- playing
 const seed = () => Math.floor(Math.random() * 1e6) + 1, jammers = () => cast.filter((p) => p.info.roles.length); let queued = null;
 function make() {
+  if(S.mode==='concert'&&SETS[S.band])return new Concert(bandOf(S.band),jammers(),seed(),firstTune);
   if (S.mode==='original') return songBand(selected,jammers(),seed()); if (S.mode === 'score' && score) return new Reading({ players: cast, score, seed: seed(), tempo: S.speed }); const b = new Band({ cast: jammers(), style: S.style, key: S.key, mode: S.scale, tempo: S.tempo || undefined, protocol: S.protocol, options: S.options, seed: seed() }); b.you = sitting ? { id: 'you', T: { lead: 0.7 }, roles: ['lead'], info: INSTRUMENTS[S.mine] } : null; return b; }
 async function start() { if (!cast.length) { tabTo('band'); return; } $('#start').disabled = true; $('#start span').textContent = 'Tuning up…'; try { await audio(); await voices(); play(queued || make()); queued = null; } catch (e) { console.error(e); say('The sound did not start'); } $('#start').disabled = false; mark(); }
-function play(b) { feed.replaceChildren(); show.play(b); mark(); bill(b); } function restart() { play(make()); } function stop() { for(const c of document.querySelectorAll('#changes .current'))c.classList.remove('current'); show.stop(); if (R.on) houseButton.click(); state = null; mark(); $('#what').textContent = $('#why').textContent = ''; }
-function over(b) { if (b instanceof Reading && S.after && jammers().length) { say('And now without the page'); const j = new Band({ cast: jammers(), style: S.jamStyle && STYLES[S.jamStyle] ? S.jamStyle : jamStyle(b.score), protocol: S.protocol === 'conduct' ? 'peak' : S.protocol, options: {}, seed: seed() }), J = jamOn(b.score); j.tune({ style: j.styleId, key: J.key, mode: J.mode, form: J.form, tempo: J.tempo }); j.you = sitting ? { id: 'you', T: { lead: 0.7 }, roles: ['lead'], info: INSTRUMENTS[S.mine] } : null; setTimeout(() => play(j), 900); return; } if (b.song || !S.on || S.mode === 'score') { setTimeout(() => { if (!show.playing) stop(); }, 1500); return; } setTimeout(() => { if (!show.playing) another(); }, 2200); }
+function play(b) { state=null; feed.replaceChildren(); show.play(b); mark(); bill(b); } function restart() { play(make()); } function stop() { for(const c of document.querySelectorAll('#changes .current'))c.classList.remove('current'); show.stop(); if (R.on) houseButton.click(); state = null; reflectSet(); mark(); $('#what').textContent = $('#why').textContent = ''; }
+function over(b) {
+  if(b instanceof Concert){firstTune=0; stop(); $('#bill').textContent=b.bandName+' · End of set'; return;} if (b instanceof Reading && S.after && jammers().length) { say('And now without the page'); const j = new Band({ cast: jammers(), style: S.jamStyle && STYLES[S.jamStyle] ? S.jamStyle : jamStyle(b.score), protocol: S.protocol === 'conduct' ? 'peak' : S.protocol, options: {}, seed: seed() }), J = jamOn(b.score); j.tune({ style: j.styleId, key: J.key, mode: J.mode, form: J.form, tempo: J.tempo }); j.you = sitting ? { id: 'you', T: { lead: 0.7 }, roles: ['lead'], info: INSTRUMENTS[S.mine] } : null; setTimeout(() => play(j), 900); return; } if (b.song || !S.on || S.mode === 'score') { setTimeout(() => { if (!show.playing) stop(); }, 1500); return; } setTimeout(() => { if (!show.playing) another(); }, 2200); }
 const jamStyle = (s) => (cast.some((p) => p.info.roles.includes('drums')) ? (s.bars[0].beats === 3 ? 'waltz' : 'jam') : s.bars[0].beats === 3 ? 'waltz' : 'chamber');
 /** Something else that suits the same people. */
 function another() {
   if(S.mode==='original'){nextSong();return;} const b = bandOf(S.band), l = (b?.protocols || []).filter((x) => PROTOCOLS[x] && x !== S.protocol); S.protocol = l.length && Math.random() < 0.6 ? pick(l) : pick(Object.keys(PROTOCOLS).filter((x) => x !== S.protocol && x !== 'conduct')); S.options = {}; S.key = (S.key + pick([5, 7, 2, 10])) % 12; if (Math.random() < 0.5) { const near = Object.keys(STYLES).filter((k) => k !== S.style && k !== 'free' && Math.abs(STYLES[k].bpm - STYLES[S.style].bpm) < 45); S.style = pick(near.length ? near : [S.style]); S.tempo = 0; S.scale = pick(Object.keys(STYLES[S.style].forms)); } S.mode = 'jam'; save(); drawMusic(); seat(); play(make()); }
 $('#start').onclick = () => (show.playing ? stop() : start()); $('#skip').onclick = async () => {
-  if(S.mode==='original'&&!show.playing){nextSong();await start();return;} if (!show.playing) { await start(); return; } another(); }; const mark = () => { $('#start').setAttribute('aria-pressed', show.playing); $('#start span').textContent = show.playing ? 'Stop' : 'Play'; }, bill = (b) => { $('#bill').textContent = b.song ? b.song.title : b instanceof Reading ? `${b.score.title}` : `${b.protocol.name}, ${b.style.name.toLowerCase()} in ${b.keyName}`; };
+  if(S.mode==='concert'){
+    if(show.playing)cueSong(show.band.index+1);
+    else if(firstTune+1<SETS[S.band].length)cueSong(firstTune+1);
+    return;
+  }
+  if(S.mode==='original'&&!show.playing){nextSong();await start();return;} if (!show.playing) { await start(); return; } another(); }; const mark = () => { $('#start').setAttribute('aria-pressed', show.playing); $('#start span').textContent = show.playing ? 'Stop' : 'Play'; }, bill = (b) => { $('#bill').textContent = b instanceof Concert ? b.bandName+' · '+b.set[state?.concert?.index??b.index].title : b.song ? b.song.title : b instanceof Reading ? `${b.score.title}` : `${b.protocol.name}, ${b.style.name.toLowerCase()} in ${b.keyName}`; };
 
 // ---------------------------------------------------------------- what is going on
 const feed = $('#feed'); function say(t) { if (!S.talk) return; const li = el(`<li>${esc(t)}</li>`); feed.append(li); const l = [...feed.children]; l.slice(0, -1).forEach((x) => x.classList.add('old')); if (l.length > 4) l[0].remove(); setTimeout(() => li.classList.add('gone'), 11000); setTimeout(() => li.remove(), 12500); }
 function onBar(s) { state = s;
-  if(show.band.song)for(const [i,cell] of [...$('#changes').children].entries()){
+  if(s.concert)reflectSet(s.concert);
+  if(!s.concert&&show.band.song)for(const [i,cell] of [...$('#changes').children].entries()){
     const [,section]=s.why.split(' · ');
     const at=section?(section.charCodeAt(0)-65)*4+s.bar%4:0;
     cell.classList.toggle('current',i===at);
-  } camera.bar(s); const b = show.band; if (S.talk) { $('#what').textContent = b instanceof Reading ? b.score.title : b.protocol.name; $('#why').textContent = [s.why, `${s.chord} in ${s.keyName}`, s.free ? 'no beat' : `${Math.round(s.bpm)} bpm`].filter(Boolean).join(' · '); } bill(b); for (const c of document.querySelectorAll('.who')) c.classList.toggle('lead', c.dataset.id === s.lead); const L = stage.list.map((p, i) => ({ id: p.id, name: p.name, spot: 'world-' + p.id, color: stage.color(i), role: s.roles[p.id] || 'rest', loud: s.loud[p.id] || 0 })), lead = L.find((p) => p.id === s.lead) || null, m = { ...s, beat: 0, meter: b.beats, lead, players: L }; try { director?.hear(m); } catch (e) { fail(e); } if (s.event?.kind === 'peak' || s.event?.kind === 'end') R.cheer(s.event.kind === 'end' ? 1 : 0.6); }
+  } camera.bar(s); const b = show.band; if (S.talk) { $('#what').textContent = s.concert ? b.set[s.concert.index].title : b instanceof Reading ? b.score.title : b.protocol.name; $('#why').textContent = [s.why, `${s.chord} in ${s.keyName}`, s.free ? 'no beat' : `${Math.round(s.bpm)} bpm`].filter(Boolean).join(' · '); } bill(b); for (const c of document.querySelectorAll('.who')) c.classList.toggle('lead', c.dataset.id === s.lead); const L = stage.list.map((p, i) => ({ id: p.id, name: p.name, spot: 'world-' + p.id, color: stage.color(i), role: s.roles[p.id] || 'rest', loud: s.loud[p.id] || 0 })), lead = L.find((p) => p.id === s.lead) || null, m = { ...s, beat: 0, meter: s.concert?.beatCount??b.beats, lead, players: L }; try { director?.hear(m); } catch (e) { fail(e); } if (s.event?.kind === 'peak' || s.event?.kind === 'end') R.cheer(s.event.kind === 'end' ? 1 : 0.6); }
 let failed = 0; const fail = (e) => { if (failed++ < 3) console.error('lights and pictures:', e); };
 function onNote(n, at) { if (n.drum && (n.m === 36 || n.m === 35)) { R.kicks.push(at); if (R.kicks.length > 60) R.kicks.shift(); } try { const x = { who: n.who, m: n.m, v: n.v, d: n.d, answers: n.answers || null, drum: !!n.drum }; director?.note?.(x); } catch (e) { fail(e); } }
 function tags() { const T = $('#tags'); T.replaceChildren(...stage.list.map((p, i) => { const d = el(`<div data-id="${p.id}" style="--c:${stage.color(i)}"><b>${esc(p.id === 'you' ? 'You' : p.name)}</b></div>`); return d; })); } const bubble = (id, t) => { const d = document.querySelector(`#tags [data-id="${id}"]`); if (!d) return; d.dataset.say = t; d.classList.add('say'); clearTimeout(d.off); d.off = setTimeout(() => d.classList.remove('say'), 1500); };
@@ -173,13 +253,14 @@ for (const {id,name,short} of studios) {
     try{
       if(stage.world.v.id!==id)await venues.open(id);
       if(stage.world.v.id!==id)return;
-      S.mode='jam';queued=null;hire(bandOf(id));watch('auto');
+      queued=null;hire(bandOf(id));watch('auto');
     }finally{for(const card of sessions.children)card.disabled=false;}
   };
   sessions.append(b);
 }
 highlightRoom();
 venues.on('venue', () => { highlightRoom(); stage.enter(); seat(); if (S.view) watch(S.view); }); stage.enter();
+if(S.mode==='concert'&&!SETS[S.band])S.mode='jam';
 tabTo(linked?'music':S.tab);
 if(linked){
   const clean=new URL(location.href);clean.searchParams.delete('song');history.replaceState(null,'',clean);
