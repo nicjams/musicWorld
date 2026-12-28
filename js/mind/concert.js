@@ -1,3 +1,4 @@
+import {drift} from './meadow.js';
 // One band and one beat timeline for the entire set, including all tempo and meter changes.
 import {Band} from './band.js';
 import {chart,arrangement} from './songbook.js';
@@ -23,12 +24,13 @@ export class Concert extends Band {
     this.index=start;
     this.bandName=band.name;
     this.protocol={name:band.name+' live'};
-    this.story=this.perform();
+    this.ambient=band.id==='meadow';
+    this.story=this.ambient?drift(this):this.perform();
     this.destination=null;
     this.crossing=false;
   }
   // Never cancel scheduled notes. Honor a new cue on the next four-bar boundary.
-  segue(to=this.index+1){
+  segue(to=this.ambient?(this.index+1)%this.set.length:this.index+1){
     if(this.done||this.crossing||!this.set[to]||to===this.index)return false;
     this.destination=to;
     return true;

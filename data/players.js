@@ -6573,3 +6573,13 @@ export const PLAYERS = {
     "note": "loops \u00b7 four floor \u00b7 ostinato"
   }
 };
+
+for(const [id,name,instrument,shirt,hair,style] of [
+  ['lark','Anya Lake','bamboo','#cb633c','#452527','short'],
+  ['reed','Ren Fields','windharp','#638a9a','#372226','crop'],
+  ['moss','Sol Green','bowls','#b382b4','#503325','wild'],
+  ['fern','Ira West','tongue','#ce923a','#402b1f','short']
+]){
+  PLAYERS[id]={name,folder:'meadow',plays:[instrument],look:{shirt,hair,style,pants:'#394952'},
+    traits:{density:.18,space:.86,chromatic:0,legato:.88,patience:.92,listen:.94,dynamics:.28,leap:.18}};
+}

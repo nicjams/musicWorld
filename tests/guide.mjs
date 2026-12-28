@@ -15,6 +15,6 @@ for(const mode of ['staff','names','roll']){
   }
 }
 const previews=readdirSync('venues/previews').filter(x=>x.endsWith('.webp'));
-assert.equal(previews.length,44);
+assert.equal(previews.length,45);
 for(const f of previews)assert.equal(readFileSync('venues/previews/'+f).toString('ascii',8,12),'WEBP');
-console.log('Guide modes and 44 WebP previews verified');
+console.log('Guide modes and 45 WebP previews verified');

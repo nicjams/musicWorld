@@ -10,13 +10,32 @@ const cast=b=>b.players.map(id=>{
   const p=PLAYERS[id],instrument=b.seats?.[id]??p.plays[0];
   return {...p,id,instrument,info:INSTRUMENTS[instrument]};
 });
-assert.deepEqual(new Set(Object.values(SETS).flat()),new Set(SONGS));
+assert.deepEqual(new Set(Object.values(SETS).flat().filter(s=>!s.contour)),new Set(SONGS));
 assert.equal(new Set(Object.values(SETS).map(x=>x.map(s=>s.id).join())).size,BANDS.length);
 let bars=0,transitions=0;
 for(const [i,band] of BANDS.entries()){
   const set=SETS[band.id];
   assert.equal(new Set(set).size,6);
   assert(set.some(s=>s.style===band.tune.style),band.name);
+  if(band.id==='meadow'){
+    const b=new Concert(band,cast(band),571);
+    for(let j=0;j<432;j++){
+      const bar=b.bar(),c=bar.state.concert;
+      assert.equal(c.index,Math.floor(j/36)%6);
+      assert.equal(c.to,j%36<24?null:(c.index+1)%6);
+      assert.equal(bar.bpm,48);
+      assert(!b.done&&bar.notes.length&&bar.notes.length<=8);
+      for(const n of bar.notes){
+        assert([2,4,6,9,11].includes(n.m%12)&&n.v<=.4&&n.d>0&&Number.isFinite(n.at));
+      }
+    }
+    assert.equal(b.bar().state.concert.index,0);
+    assert(b.segue(4));
+    for(let j=0;j<3;j++)assert.equal(b.bar().state.concert.to,null);
+    for(let j=0;j<12;j++)assert.equal(b.bar().state.concert.to,4);
+    assert.equal(b.bar().state.concert.index,4);
+    continue;
+  }
   for(const seed of [1,27+i]){
     const b=new Concert(band,cast(band),seed),room=b.room;
     let t=0,previous,solos=new Set(),themes=[],links=[],lastTempo;

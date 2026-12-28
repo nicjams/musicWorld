@@ -1,3 +1,4 @@
+import meadow from '../../venues/js/venues/meadow.js';
 import {SONGS} from '../../data/originals.js';
 import {BANDS} from '../../data/bands.js';
 import {STYLES} from '../mind/styles.js';
@@ -23,15 +24,20 @@ export function menu({run,options,preview,draft}){
     catch(e){console.error(e);$('#homeMessage').textContent='Could not open this session. '+e.message;}
     finally{home.inert=false;}
   }
+  $('#openMeadow').onclick=()=>open('watch',{room:'meadow'});
   function setup(learn){
     const list=learn?SONGS:BANDS;
     const title=learn?'Learning studio':'Performance session';
     const songs=list.map((item,i)=>`<option value="${i}">${learn?item.title+' · '+(STYLES[item.style].name||item.style):item.name}</option>`).join('');
     screen(`<h1>${title}</h1><label>Instrument<select data-inst>${options()}</select></label>
       <label>${learn?'Song':'Band'}<select data-item>${songs}</select></label>
-      ${learn?'':'<label>Venue<select data-room-choice>'+studios.map(v=>'<option value="'+v.id+'">'+v.name+'</option>').join('')+'</select></label>'}
+      ${learn?'':'<label>Venue<select data-room-choice>'+[...studios,meadow].map(v=>'<option value="'+v.id+'">'+v.name+'</option>').join('')+'</select></label>'}
       <p>${learn?'Listen to one bar at a time. Play the highlighted notes on screen, with the letter keys or with MIDI.':'You’ll start on stage looking down at your instrument. Use the You tab to follow a part or connect MIDI.'}</p>
       <button class="begin">${learn?'Start learning':'Join the band'} ↗</button>`);
+    if(!learn)$('[data-item]').onchange=e=>{
+      const room=list[+e.target.value].id;
+      if([...studios,meadow].some(v=>v.id===room))$('[data-room-choice]').value=room;
+    };
     $('.begin').onclick=()=>open(learn?'learn':'perform',{instrument:$('[data-inst]').value,item:list[+$('[data-item]').value],room:$('[data-room-choice]')?.value});
   }
   function recording(){

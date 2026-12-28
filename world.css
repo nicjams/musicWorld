@@ -312,3 +312,12 @@
 #tools #keyDock {margin-bottom:14px}
 #tools #keyDock .hint {margin:6px 0}
 @media(max-height:650px),(max-width:760px){#tools .consoleStrip {position:static}}
+
+#sessions button[data-room=meadow] {grid-column:1/-1;background:linear-gradient(90deg,#18372df5,#1b342b54),url(venues/previews/meadow.webp) center 60%/cover;color:#ffefc8}
+#sessions button[data-room=meadow] small {color:#e1f4cc}
+#natureMix label:not(.tick) {display:grid;align-items:center;grid-template-columns:116px 1fr 40px;gap:8px;margin:10px 0;font-size:13px}
+#natureMix output {text-align:right;color:#a5dfc8;font-variant-numeric:tabular-nums}
+#natureMix input {accent-color:#a5dfc8}
+#home #extras #openMeadow {color:#b4ebbf}
+@media(max-width:700px){#home #extras button {font-size:12px}#extras{gap:8px}}
+@media(max-width:370px){#home #extras button {font-size:11px}}

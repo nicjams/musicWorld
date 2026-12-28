@@ -9,6 +9,9 @@ export class Camera {
   go(name) { this.on = false; this.shot = null; const s = this.make(name, this.stage.list[0]?.id); if (!s) return; const { cam } = this.H; cam.go = null; cam.fly = true; this.apply(s, 0, 1); }
   make(name, id) {
     const R = this.stage.room, F = this.stage.figures; if (!R) return null; const S = R.scale, f0 = F.get(id), y = ['front', 'wide', 'stage'].includes(name) ? R.y : f0?.home?.y ?? R.y, z = R.z, f = F.get(id), at = (o) => V(o.home.x, y, o.home.z), drums = [...F.values()].find((x) => x.instrument === 'drums') || f, side = Math.sign(Math.random() - 0.5), w = R.w / 2;
+    if(R.id==='meadow'&&name==='front')return {
+      p:V(0,1.68,5.55),look:V(0,1.12,-2.15),fov:58,drift:V(.18,0,0)
+    };
     if (this.stage.world.v.group === 'studio') {
       const distance = Math.min(5.8,w-.22);
       if (name === 'wide') return {p:V(0,2.25,distance),look:V(0,1.2,-2),fov:76,drift:V(.3,0,0)};

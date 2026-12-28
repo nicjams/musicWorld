@@ -10,6 +10,10 @@ const kit = (id) => ({ kit: id });
 const deck = (name,id,roles,range,voices,wide=1.35) =>
   I(name,roles[0]==='drums'?'drums':'electronic',roles,range,voices,{electronic:id},'electronic',{wide,hold:voices>1});
 export const INSTRUMENTS = {
+  bamboo: I('Bamboo flute','winds',['lead','pad'],[60,86],1,{ambient:'bamboo',gm:77},'bamboo',{breath:true,hold:true}),
+  windharp: I('Wind harp','strings',['chords','pad','lead'],[38,86],6,{ambient:'windharp',gm:46},'harp',{sit:.48,wide:1.6}),
+  bowls: I('Singing bowls','mallets',['pad','chords','lead'],[45,74],2,{ambient:'bowls',gm:14},'resonators'),
+  tongue: I('Steel tongue drum','mallets',['chords','lead'],[48,76],3,{ambient:'tongue',gm:114},'resonators'),
   drums: I('Drum kit', 'drums', ['drums'], [35, 59], 4, { gm: 0, drums: true }, 'drums', { sit: 0.5, wide: 2.5 }),
   percussion: I('Congas and percussion', 'drums', ['perc'], [54, 82], 2, { gm: 0, drums: true }, 'percussion', { wide: 1.65 }),
   bass: I('Electric bass', 'strings', ['bass', 'lead'], [28, 60], 1, { gm: 33, bass: 'electric' }, 'bass'),

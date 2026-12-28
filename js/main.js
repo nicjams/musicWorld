@@ -1,3 +1,5 @@
+import meadow from '../venues/js/venues/meadow.js';
+import {natureMixer} from './sound/nature.js';
 import {menu} from './sessions/home.js';
 import {workspace} from './sessions/workspace.js';
 import {gallery} from './gallery.js';
@@ -60,6 +62,7 @@ function dockGuide(){
 }
 narrow.addEventListener('change',dockGuide);
 dockGuide();
+const nature=natureMixer($('#natureMix'),sound,store);
 const R = H.sound; R.sched = () => {}; R.beat = () => show.beat(); R.energy = () => show.energy(); R.setStyle = () => {}; Object.defineProperty(R, 'bpm', { get: () => show.bar()?.bpm || 96, configurable: true });
 async function audio() { if (!R.on) { houseButton.click(); for (let i = 0; i < 60 && !(R.c && R.on); i++) await new Promise((r) => setTimeout(r, 20)); } await sound.start(R.c, R.bus); }
 
@@ -148,7 +151,7 @@ function drawSet(){
     firstTune=0;
     setRows.dataset.band=S.band;
     setRows.replaceChildren(...set.map((song,i)=>{
-      const row=el(`<button type="button"><span>${String(i+1).padStart(2,'0')}</span><b>${esc(song.title)}</b><small>${esc(STYLES[song.style].name)}</small></button>`);
+      const row=el(`<button type="button"><span>${String(i+1).padStart(2,'0')}</span><b>${esc(song.title)}</b><small>${esc(song.contour?'Ambient':STYLES[song.style].name)}</small></button>`);
       row.onclick=()=>cueSong(i);
       return row;
     }));
@@ -171,11 +174,11 @@ function reflectSet(c=null){
     row.classList.toggle('queued',i===queued);
     row.disabled=c?.to!=null||c?.section==='Final chord';
   }
-  $('#skip').disabled=current===set.length-1||queued!=null||c?.section==='Final chord';
+  $('#skip').disabled=(current===set.length-1&&S.band!=='meadow')||queued!=null||c?.section==='Final chord';
   setCue.textContent=!c?'Play from '+set[current].title+' · Select a different opener below.':
-    c.to!=null?'Segue into '+set[c.to].title:
+    c.to!=null?(S.band==='meadow'?'Drifting into ':'Segue into ')+set[c.to].title:
     queued!=null?'Queued for the next phrase · '+set[queued].title:
-    c.section+' · '+(current+1)+' of '+set.length+(current===set.length-1?' · Closer':'');
+    c.section+' · '+(current+1)+' of '+set.length+(current===set.length-1&&S.band!=='meadow'?' · Closer':'');
 }
 function setMode(active){
   if(active&&!SETS[S.band])return;
@@ -225,8 +228,9 @@ function make() {
 async function start() { if (!cast.length) { tabTo('band'); return; } $('#start').disabled = true; $('#start span').textContent = 'Tuning up…'; try { await audio(); await voices(); play(queued || make()); queued = null; } catch (e) { console.error(e); say('The sound did not start'); } $('#start').disabled = false; mark(); }
 function play(b) {
   if(sitting&&!(b instanceof Reading))b.you={id:'you',T:{lead:.7},roles:['lead'],info:INSTRUMENTS[S.mine]};
-  state=null; feed.replaceChildren(); show.play(b); mark(); bill(b); } function restart() { play(make()); } function stop() { for(const c of document.querySelectorAll('#changes .current'))c.classList.remove('current'); show.stop(); if (R.on) houseButton.click(); state = null; reflectSet(); mark(); $('#what').textContent = $('#why').textContent = ''; }
+  state=null; feed.replaceChildren(); show.play(b); nature.playing(true); mark(); bill(b); } function restart() { play(make()); } function stop() { for(const c of document.querySelectorAll('#changes .current'))c.classList.remove('current'); show.stop(); nature.playing(false); if (R.on) houseButton.click(); state = null; reflectSet(); mark(); $('#what').textContent = $('#why').textContent = ''; }
 function over(b) {
+  nature.playing(false);
   if(b instanceof Concert){firstTune=0; stop(); $('#bill').textContent=b.bandName+' · End of set'; return;} if (b instanceof Reading && S.after && jammers().length) { say('And now without the page'); const j = new Band({ cast: jammers(), style: S.jamStyle && STYLES[S.jamStyle] ? S.jamStyle : jamStyle(b.score), protocol: S.protocol === 'conduct' ? 'peak' : S.protocol, options: {}, seed: seed() }), J = jamOn(b.score); j.tune({ style: j.styleId, key: J.key, mode: J.mode, form: J.form, tempo: J.tempo }); j.you = sitting ? { id: 'you', T: { lead: 0.7 }, roles: ['lead'], info: INSTRUMENTS[S.mine] } : null; setTimeout(() => play(j), 900); return; } if (b.song || !S.on || S.mode === 'score') { setTimeout(() => { if (!show.playing) stop(); }, 1500); return; } setTimeout(() => { if (!show.playing) another(); }, 2200); }
 const jamStyle = (s) => (cast.some((p) => p.info.roles.includes('drums')) ? (s.bars[0].beats === 3 ? 'waltz' : 'jam') : s.bars[0].beats === 3 ? 'waltz' : 'chamber');
 /** Something else that suits the same people. */
@@ -234,7 +238,8 @@ function another() {
   if(S.mode==='original'){nextSong();return;} const b = bandOf(S.band), l = (b?.protocols || []).filter((x) => PROTOCOLS[x] && x !== S.protocol); S.protocol = l.length && Math.random() < 0.6 ? pick(l) : pick(Object.keys(PROTOCOLS).filter((x) => x !== S.protocol && x !== 'conduct')); S.options = {}; S.key = (S.key + pick([5, 7, 2, 10])) % 12; if (Math.random() < 0.5) { const near = Object.keys(STYLES).filter((k) => k !== S.style && k !== 'free' && Math.abs(STYLES[k].bpm - STYLES[S.style].bpm) < 45); S.style = pick(near.length ? near : [S.style]); S.tempo = 0; S.scale = pick(Object.keys(STYLES[S.style].forms)); } S.mode = 'jam'; save(); drawMusic(); seat(); play(make()); }
 $('#start').onclick = () => (show.playing ? stop() : start()); $('#skip').onclick = async () => {
   if(S.mode==='concert'){
-    if(show.playing)cueSong(show.band.index+1);
+    if(show.playing)cueSong((show.band.index+1)%SETS[S.band].length);
+    else if(S.band==='meadow')cueSong((firstTune+1)%SETS.meadow.length);
     else if(firstTune+1<SETS[S.band].length)cueSong(firstTune+1);
     return;
   }
@@ -292,6 +297,7 @@ if(gardenToggle)gardenToggle.onchange=e=>{
   S.garden=e.target.checked;save();stage.finishRoom(S.garden);
 };
 function highlightRoom() {
+  nature.room(stage.world.v.id);
   if(gardenToggle){
     $('#gardenSetting').hidden=stage.world.v.id!=='atrium';
     gardenToggle.disabled=false;
@@ -299,14 +305,16 @@ function highlightRoom() {
   }
   for (const b of sessions.children) b.setAttribute('aria-pressed',b.dataset.room===stage.world.v.id);
 }
-for (const {id,name,short} of studios) {
+for (const {id,name,short} of [...studios,meadow]) {
   const b=el(`<button type="button" data-room="${id}"><b>${name}</b><small>${short}</small></button>`);
   b.onclick=async()=>{
     for(const card of sessions.children)card.disabled=true;
     try{
       if(stage.world.v.id!==id)await venues.open(id);
       if(stage.world.v.id!==id)return;
-      queued=null;hire(bandOf(id));watch(sitting?'eyes':'auto');
+      queued=null;
+      if(id==='meadow'&&art)paint('');
+      hire(bandOf(id));watch(sitting?'eyes':id==='meadow'?'front':'auto');
     }finally{for(const card of sessions.children)card.disabled=false;}
   };
   sessions.append(b);
@@ -319,8 +327,11 @@ function enterStudio(){
 }
 const refreshRooms=gallery(async id=>{
   if(stage.world.v.id!==id)await venues.open(id);
+  if(id==='meadow'&&!home.hidden){
+    queued=null;if(art)paint('');hire(bandOf(id));
+  }
   enterStudio(); tabTo('room');
-  watch(sitting?'eyes':'auto');
+  watch(sitting?'eyes':id==='meadow'?'front':'auto');
 },()=>stage.world.v);
 refreshRooms();
 const keyParent=$('#keyDock').parentElement,originalHint=$('#midinote').textContent;
@@ -352,7 +363,7 @@ const resetMenu=menu({
     queued=null;
     S.names=S.talk=true;
     $('#names').checked=$('#talk').checked=true;
-    if(art)paint(kind==='watch'?'roll':'');
+    if(art)paint(kind==='watch'&&room!=='meadow'?'roll':'');
     light('auto');
     if(kind==='learn'||kind==='record'){
       studio=await workspace({stage,sound,show,camera,cam:H.cam,you,held,options:instruments,tags,voices},kind,config);
@@ -368,7 +379,7 @@ const resetMenu=menu({
       $('#sit').checked=true;
       await $('#sit').onchange({target:$('#sit')});
       tabTo('you');
-    }else{tabTo('band');watch('auto');}
+    }else{tabTo(room==='meadow'?'room':'band');watch(room==='meadow'?'front':'auto');}
     enterStudio();await start();
   }
 });
@@ -379,6 +390,8 @@ tabTo(linked?'music':S.tab);
 if(linked){
   const clean=new URL(location.href);clean.searchParams.delete('song');history.replaceState(null,'',clean);
   choose(linked);
+} else if(stage.world.v.id==='meadow'){
+  S.art='';S.view='front';hire(bandOf('meadow'));tabTo('room');
 } else if(S.mode==='original'&&!S.cast?.length){tabTo('music');choose(selected);}
 else if (S.cast?.length && S.cast.every(([id]) => ALL[id])) call(S.cast, { keep: true }); else hire(bandOf(stage.world.v.id) || bandOf(S.band) || BANDS[0]); drawMusic(); if (S.mode === 'score') shelf(); const artReady=visuals(); requestAnimationFrame(paintLoop); watch(S.view === undefined ? 'auto' : S.view);
 window.world = { S, app, camera, show, stage, sound, get art() { return art; }, get director() { return director; }, get band() { return show.band; }, get cast() { return cast; }, start, stop, call, hire, play, openPiece, say, seat, get score() { return score; } }; document.body.classList.add('ready');

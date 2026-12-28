@@ -710,3 +710,9 @@ export const BANDS = [
     "imagined": true
   }
 ];
+
+BANDS.push({
+  id:'meadow',name:'Still August',players:['lark','reed','moss','fern'],
+  tune:{style:'ballad',mode:'major',key:'D',tempo:48},
+  note:'Wind harp, bamboo flute, singing bowls and tongue drum. Six slowly changing themes circle back to the beginning.'
+});

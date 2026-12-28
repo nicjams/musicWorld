@@ -1,3 +1,4 @@
+import {Resonance} from './resonance.js';
 import {Electronic} from './electronic.js';
 // Everybody's sound. Players of Keys Station's instruments use its engines; guitars and basses use plucked strings. Others play the GeneralUser GS sound bank
 // through one synthesizer, each on a channel with an output of its own, so that everyone has an amp.
@@ -24,7 +25,10 @@ export class Sound {
   async join(who, { x = 0, bpm = 100 } = {}) {
     this.leave(who.id); const { info, tone = {} } = who, v = { id: who.id, who, amp: new Amp(this.ctx, tone, info.family, this.out, bpm), last: null, until: 0, db: 0, soft: [], heard: 0 }; this.voices.set(who.id, v); v.gain = (BASE[who.roles?.[0] === 'bass' ? 'bass' : info.family] || 0.85) * (who.gain ?? 1); v.amp.place(x, v.gain);
     const { guitar, bass } = info.sound;
-    if (info.sound.electronic) {
+    if(info.sound.ambient){
+      v.patch=info.sound.ambient;
+      v.engine=new Resonance(this.ctx,v.amp.in,v.patch);
+    } else if (info.sound.electronic) {
       v.patch = info.sound.electronic;
       v.engine = new Electronic(this.ctx, v.amp.in, v.patch);
       this.recall(v);
@@ -50,7 +54,7 @@ export class Sound {
   leave(id) { const v = this.voices.get(id); if (!v) return; this.voices.delete(id); v.engine?.hush(); if (v.box) { v.box.end(); this.rack.live.delete(id); } if (v.ch !== undefined) { this.synth.controllerChange(v.ch, 120, 0); this.synth.disconnectChannel(v.amp.in, v.ch); this.free.unshift(v.ch); } setTimeout(() => v.amp.dispose(), 200); }
   key(v) { return `${v.who.id}|${v.who.instrument}|${v.gm ?? v.patch}`; } learn(v) { this.known[this.key(v)] = +v.db.toFixed(1); try { localStorage.setItem('musicWorld.public.levels', JSON.stringify(this.known)); } catch { /* a private window */ } } recall(v) { const db = this.known[this.key(v)]; if (db === undefined) return; v.db = db; v.heard = 30; v.amp.trim.gain.value = 10 ** (db / 20); }
   /** Every voice listens to itself and settles at the loudness it ought to have: sounds and amps differ by 25 dB. */
-  balance() { const now = this.ctx?.currentTime, b = (this.buf ||= new Float32Array(16384)); for (const v of this.voices.values()) { while (v.soft.length && v.soft[0].t < now - 0.45) v.soft.shift(); const l = v.soft.filter((x) => x.t < now); if (!l.length) continue; v.amp.ear.getFloatTimeDomainData(b); let e = 0; for (let i = 0; i < b.length; i++) e += b[i] * b[i]; const db = 10 * Math.log10(e / b.length + 1e-12); if (db < -75) continue; const loud = l.reduce((a, x) => a + x.v, 0) / l.length, few = Math.min(0, 10 * Math.log10(l.reduce((a, x) => a + Math.min(0.4, x.d), 0) / 0.4)), want = (AIM[v.who.roles?.[0] === 'bass' ? 'bass' : v.who.info.family] ?? -21) + 14 * Math.log10(loud / 0.55) + 0.7 * few; v.heard++; v.db += Math.max(-4, Math.min(4, (want - db - v.db))) * Math.max(0.07, 0.8 / v.heard ** 0.5); v.db = Math.max(-24, Math.min(28, v.db)); if (v.heard % 25 === 0) this.learn(v); v.amp.trim.gain.setTargetAtTime(10 ** (v.db / 20), now, 0.15); } }
+  balance() { const now = this.ctx?.currentTime, b = (this.buf ||= new Float32Array(16384)); for (const v of this.voices.values()) { if(v.who.info.sound.ambient)continue; while (v.soft.length && v.soft[0].t < now - 0.45) v.soft.shift(); const l = v.soft.filter((x) => x.t < now); if (!l.length) continue; v.amp.ear.getFloatTimeDomainData(b); let e = 0; for (let i = 0; i < b.length; i++) e += b[i] * b[i]; const db = 10 * Math.log10(e / b.length + 1e-12); if (db < -75) continue; const loud = l.reduce((a, x) => a + x.v, 0) / l.length, few = Math.min(0, 10 * Math.log10(l.reduce((a, x) => a + Math.min(0.4, x.d), 0) / 0.4)), want = (AIM[v.who.roles?.[0] === 'bass' ? 'bass' : v.who.info.family] ?? -21) + 14 * Math.log10(loud / 0.55) + 0.7 * few; v.heard++; v.db += Math.max(-4, Math.min(4, (want - db - v.db))) * Math.max(0.07, 0.8 / v.heard ** 0.5); v.db = Math.max(-24, Math.min(28, v.db)); if (v.heard % 25 === 0) this.learn(v); v.amp.trim.gain.setTargetAtTime(10 ** (v.db / 20), now, 0.15); } }
   /** One note at an exact time. n: from the band, with bends, slides and so on; sec: seconds a beat. */
   play(id, n, at, sec) {
     const v = this.voices.get(id); if (!v) return; const now = this.ctx.currentTime; at = Math.max(at, now + 0.002); const d = Math.max(0.03, n.d * sec), vel = Math.max(1, Math.min(127, Math.round(127 * n.v ** 0.85))), { info } = v.who, m = Math.round(n.m); v.amp.note(at, n.v); v.soft.push({ t: at, v: n.v, d }); if (v.soft.length > 400) v.soft.shift();

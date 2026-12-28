@@ -64,3 +64,14 @@ export const SETS = Object.fromEntries(Object.entries(program).map(([id,slugs]) 
     return titles.get(slug);
   })]
 ));
+
+// CC0-1.0. Pitch contours in D major pentatonic, one step per breathing phrase.
+SETS.meadow=[
+  ['First Light',[0,1,2,4,3,2,1,0],0],
+  ['A Way Through Reeds',[2,3,4,3,5,4,2,1],2],
+  ['Heron Crossing',[3,5,4,3,2,1,3,2],3],
+  ['Long Grass',[4,3,1,0,1,2,3,1],4],
+  ['Water Mirror',[1,2,4,5,4,2,3,1],3],
+  ['The Quiet Bank',[2,1,0,3,2,0,1,0],0]
+].map(([title,contour,root])=>({title,contour,root,id:title.toLowerCase().replaceAll(' ','-'),
+  key:'D',mode:'major',style:'ballad',bpm:48}));

@@ -10,6 +10,10 @@
 
 Choose a session under Band, click a player for a solo, or use You to sit in on computer keys or MIDI. Use Room to take the same band to another stage. The Music tab offers 19 improvisation protocols and a public-domain score shelf. Dropped files are parsed in the browser.
 
+**[Willow Meadow](https://nicjams.github.io/musicWorld/#meadow)** opens with Still August on the cedar stage. Press Play, or use the Willow Meadow shortcut on the homepage to start immediately. The quartet improvises at 48 bpm with bamboo flute, wind harp, steel tongue drum and singing bowls. Six CC0 themes cycle continuously, each with a two-minute statement and a one-minute transition. Segue requests wait for the next four-bar boundary.
+
+In **Room → Nature sounds**, mix the brook, rain, lake shore, songbirds, doves, wind and crickets. The browser synthesizes all seven layers live. Enable the same mixer in other venues during playback. Levels are saved locally.
+
 | Session | Ensemble | Space |
 | --- | --- | --- |
 | [Glass Garden](https://nicjams.github.io/musicWorld/#atrium) | Neo-soul | Tall windows and hillside greenery inspired by [FKJ’s home sessions](https://hypebeast.com/2020/9/fkj-ylang-ylang-ep-live-session-video-stream) |
@@ -27,13 +31,13 @@ The GLSL additions in `js/glass/` extend the existing Three.js materials. The el
 
 ## Playing along
 
-Choose **Room → Browse** for 44 venue previews sorted into five groups. The current band travels with you. **Room → Detail** offers adaptive rendering or a higher fixed resolution within the pixel budget. Direct room and song links bypass the homepage.
+Choose **Room → Browse** for 45 venue previews sorted into five groups. The current band travels with you. **Room → Detail** offers adaptive rendering or a higher fixed resolution within the pixel budget. Direct room and song links bypass the homepage.
 
 Enable **You → Play with the band** to look toward the others over your instrument. Use **Follow the music** to return to spectator cameras, or **My instrument** to return to your seat. Choose a musician or the current lead under **Follow**. The guide displays a bar at a time with a moving cursor. Staff notation approximates durations from live events. Piano roll, note names and chords offer alternate views. The player you follow remains audible.
 
 ## Live sets
 
-Under **Band**, choose a band and enable **Play the live set**. Pick an opener or press **Play** to start at the top. Each of the 27 bands has a six-song set drawn from the 51 CC0 originals. Custom lineups use free jams.
+Under **Band**, choose a band and enable **Play the live set**. Pick an opener or press **Play** to start at the top. Each of the 27 songbook bands has a six-song set drawn from the 51 CC0 originals. Custom lineups use free jams.
 
 The players trade solos and sometimes stretch a chorus. Between songs they improvise over a chord change, shift the tempo and preview the next melody. Press **Segue** or select a song during playback to cue a change at the next four-bar boundary. The last tune ends with a final chord.
 
