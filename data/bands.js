@@ -716,3 +716,22 @@ BANDS.push({
   tune:{style:'ballad',mode:'major',key:'D',tempo:48},
   note:'Wind harp, bamboo flute, singing bowls and tongue drum. Six slowly changing themes circle back to the beginning.'
 });
+
+// Each of these belongs to a landscape of the same name (venues/js/venues) and plays in its manner (js/mind/places.js).
+BANDS.push({
+  id:'cove',name:'Slack Tide',players:['marlo','isolde','pim','wrack'],
+  tune:{style:'ballad',mode:'major',key:'C',tempo:54},
+  note:'Shell horn, tide harp, sea-glass bells and driftwood marimba. Every phrase climbs the beach for four bars and slides back for four.'
+},{
+  id:'canyon',name:'Long Shadow',players:['sable','dusty','mica','adobe'],
+  tune:{style:'ballad',mode:'minor',key:'A',tempo:44},
+  note:'Canyon flute, slide guitar, singing stones and clay pots. A call, the echo from the near wall, the echo from the far one, then quiet.'
+},{
+  id:'tarn',name:'Blue Hour',players:['eira','bo','noor','siku'],
+  tune:{style:'ballad',mode:'major',key:'E',tempo:42},
+  note:'Wordless voice, cello, glass harp and ice bells. Very long notes that overlap like curtains of light. The bells remember the tune three bars late.'
+},{
+  id:'hollow',name:'Slow Rain',players:['wren','kaya','dew','umber'],
+  tune:{style:'ballad',mode:'minor',key:'D',tempo:58},
+  note:'Reed, nylon guitar, bamboo chimes and copper drum. Single drops gather into a pattern, then clear again.'
+});

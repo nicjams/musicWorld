@@ -43,8 +43,8 @@ export class Stage {
   /** Where everybody stands (plot.js), each at the height of the floor there: some stages have steps. */
   places(list) {
     const R = this.room, key = R.id + list.map((p) => p.id + p.instrument).join(); if (this.last?.key === key) return this.last.at; const S = R.scale, floor = (x, z) => this.world.k.ground?.(x, z, R.y + 0.7 * S), on = new Map();
-    if(R.id==='meadow'&&list.length===4&&list.map(p=>p.id).join()==='lark,reed,moss,fern'){
-      const seats=[[.72,-2.95,-.1],[-2.55,-2.28,.26],[-.88,-1.5,.09],[2.5,-1.85,-.28]];
+    const seats=this.world.v.seats;
+    if(seats&&list.length===seats.length&&list.every(p=>p.folder===R.id)){
       const at=new Map(list.map(({id},i)=>{
         const [x,z,face]=seats[i];return [id,{x,y:R.y+.013,z,face}];
       }));

@@ -10,9 +10,23 @@
 
 Choose a session under Band, click a player for a solo, or use You to sit in on computer keys or MIDI. Use Room to take the same band to another stage. The Music tab offers 19 improvisation protocols and a public-domain score shelf. Dropped files are parsed in the browser.
 
-**[Willow Meadow](https://nicjams.github.io/musicWorld/#meadow)** opens with Still August on the cedar stage. Press Play, or use the Willow Meadow shortcut on the homepage to start immediately. The quartet improvises at 48 bpm with bamboo flute, wind harp, steel tongue drum and singing bowls. Six CC0 themes cycle continuously, each with a two-minute statement and a one-minute transition. Segue requests wait for the next four-bar boundary.
+## Ambient landscapes
 
-In **Room → Nature sounds**, mix the brook, rain, lake shore, songbirds, doves, wind and crickets. The browser synthesizes all seven layers live. Enable the same mixer in other venues during playback. Levels are saved locally.
+Choose **Ambient landscapes** on the homepage and click a picture. The music starts at once. Each place has a resident quartet whose instruments, clothes, scale and way of playing come from the land around it.
+
+| Place | Quartet | Instruments | How the landscape plays |
+| --- | --- | --- | --- |
+| [Willow Meadow](https://nicjams.github.io/musicWorld/#meadow) | Still August | Bamboo flute, wind harp, singing bowls, steel tongue drum | One breath to a phrase, and room for an answer. 48 bpm, D major pentatonic |
+| [Tern Cove](https://nicjams.github.io/musicWorld/#cove) | Slack Tide | Shell horn, tide harp, sea-glass bells, driftwood marimba | Phrases climb the beach for four bars and slide back for four. The horn calls from the top of the wave. 54 bpm, C major pentatonic |
+| [Ember Canyon](https://nicjams.github.io/musicWorld/#canyon) | Long Shadow | Canyon flute, slide guitar, singing stones, clay pots | A call, its echo from the near wall, a fainter one from the far wall, then quiet. 44 bpm, A minor pentatonic |
+| [Aurora Tarn](https://nicjams.github.io/musicWorld/#tarn) | Blue Hour | Wordless voice, cello, glass harp, ice bells | Very long notes that overlap. The bells remember the tune three bars late. 42 bpm, E major pentatonic |
+| [Fern Hollow](https://nicjams.github.io/musicWorld/#hollow) | Slow Rain | Reed, nylon guitar, bamboo chimes, copper rain drum | Single drops gather into a pattern and clear again. 58 bpm, D minor pentatonic |
+
+Six CC0 themes cycle continuously in each place, each with a statement of 24 bars and a transition of 12. Segue requests wait for the next four-bar boundary. **Room → Time of day** moves the sun. After dusk the lanterns come on, with fireflies in the meadow and the hollow and an aurora over the tarn.
+
+In **Room → Nature sounds**, mix eleven layers, among them surf, terns, a campfire, dripping leaves and singing lake ice. The browser synthesizes them live. Every landscape starts with a mix of its own and remembers your changes. The same mixer works in other venues during playback.
+
+The land, plants, water and sky are drawn by `venues/js/wild.js`. A new place supplies its shape as a function and as GLSL, so grass can follow the visitor and water knows its depth. Its way of playing is a short function in `js/mind/places.js`, its sounds are rows in `js/sound/resonance.js`, and a venue, band and set list with the same id tie them together.
 
 | Session | Ensemble | Space |
 | --- | --- | --- |
@@ -31,7 +45,7 @@ The GLSL additions in `js/glass/` extend the existing Three.js materials. The el
 
 ## Playing along
 
-Choose **Room → Browse** for 45 venue previews sorted into five groups. The current band travels with you. **Room → Detail** offers adaptive rendering or a higher fixed resolution within the pixel budget. Direct room and song links bypass the homepage.
+Choose **Room → Browse** for 49 venue previews sorted into six groups. The current band travels with you, except between the ambient landscapes, where you meet the band that lives there. **Room → Detail** offers adaptive rendering or a higher fixed resolution within the pixel budget. Direct room and song links bypass the homepage.
 
 Enable **You → Play with the band** to look toward the others over your instrument. Use **Follow the music** to return to spectator cameras, or **My instrument** to return to your seat. Choose a musician or the current lead under **Follow**. The guide displays a bar at a time with a moving cursor. Staff notation approximates durations from live events. Piano roll, note names and chords offer alternate views. The player you follow remains audible.
 

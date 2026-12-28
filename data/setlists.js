@@ -75,3 +75,39 @@ SETS.meadow=[
   ['The Quiet Bank',[2,1,0,3,2,0,1,0],0]
 ].map(([title,contour,root])=>({title,contour,root,id:title.toLowerCase().replaceAll(' ','-'),
   key:'D',mode:'major',style:'ballad',bpm:48}));
+
+// CC0-1.0. The same form for the other landscapes: contours in the scale of the place.
+const themes=(key,mode,bpm,songs)=>songs.map(([title,contour,root])=>({title,contour,root,
+  id:title.toLowerCase().replace(/[^a-z]+/g,'-'),key,mode,style:'ballad',bpm}));
+SETS.cove=themes('C','major',54,[
+  ['Low Water',[0,1,3,4,4,3,1,0],0],
+  ['Terns Turning',[2,4,5,6,5,4,3,1],2],
+  ['What the Tide Left',[1,2,3,5,4,2,2,0],0],
+  ['Bell Buoy',[4,3,4,5,6,4,3,2],1],
+  ['Salt on the Strings',[2,3,5,4,5,3,1,1],2],
+  ['Harbor Light, Far Off',[3,2,1,3,4,2,1,0],0]
+]);
+SETS.canyon=themes('A','minor',44,[
+  ['Last Sun on the Rim',[4,3,2,1,3,2,1,0],0],
+  ['The Wall Answers',[2,4,3,2,5,3,2,1],1],
+  ['Dry Wash',[1,0,2,1,3,2,0,0],0],
+  ['Ringtail',[3,5,4,2,4,3,1,2],2],
+  ['Heat Leaving Stone',[5,4,3,3,2,1,2,0],1],
+  ['Coals',[2,1,0,1,2,0,1,0],0]
+]);
+SETS.tarn=themes('E','major',42,[
+  ['Black Ice',[2,2,1,3,4,3,2,1],0],
+  ['Green Curtain',[4,5,6,5,4,3,4,2],2],
+  ['Lamp in the Far Cabin',[1,2,3,2,4,2,1,0],0],
+  ['Breath You Can See',[3,4,3,5,4,2,3,1],1],
+  ['The Lake Settles',[5,3,4,2,3,1,2,0],2],
+  ['Short Noon',[2,4,5,6,4,3,2,2],0]
+]);
+SETS.hollow=themes('D','minor',58,[
+  ['Drip Line',[3,1,4,2,5,3,2,0],0],
+  ['Under Bamboo',[1,2,4,3,2,4,3,1],1],
+  ['Moss Steps',[0,2,1,3,2,4,1,0],0],
+  ['Pond Rings',[4,3,5,4,3,2,4,2],2],
+  ['Maple, Briefly',[5,4,2,3,5,4,2,1],1],
+  ['After the Rain Stops',[2,3,1,2,0,1,2,0],0]
+]);

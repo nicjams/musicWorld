@@ -6,6 +6,7 @@ import {SETS} from '../data/setlists.js';
 import {SONGS} from '../data/originals.js';
 import {PLAYERS} from '../data/players.js';
 import {INSTRUMENTS} from '../js/instruments.js';
+import {PLACES,isPlace} from '../js/mind/places.js';
 const cast=b=>b.players.map(id=>{
   const p=PLAYERS[id],instrument=b.seats?.[id]??p.plays[0];
   return {...p,id,instrument,info:INSTRUMENTS[instrument]};
@@ -17,18 +18,24 @@ for(const [i,band] of BANDS.entries()){
   const set=SETS[band.id];
   assert.equal(new Set(set).size,6);
   assert(set.some(s=>s.style===band.tune.style),band.name);
-  if(band.id==='meadow'){
+  if(isPlace(band.id)){
+    // Every landscape: an endless cycle of six themes, soft, in its own scale, with something sounding in every bar.
+    const place=PLACES[band.id],pitches=new Set([...place.scale,...place.drone].map(m=>m%12)),heard=new Set();
     const b=new Concert(band,cast(band),571);
+    assert.equal(b.players.length,4);
     for(let j=0;j<432;j++){
       const bar=b.bar(),c=bar.state.concert;
       assert.equal(c.index,Math.floor(j/36)%6);
       assert.equal(c.to,j%36<24?null:(c.index+1)%6);
-      assert.equal(bar.bpm,48);
-      assert(!b.done&&bar.notes.length&&bar.notes.length<=8);
+      assert.equal(bar.bpm,set[0].bpm);
+      assert(!b.done&&bar.notes.length&&bar.notes.length<=11,band.name+' bar '+j+' has '+bar.notes.length+' notes');
       for(const n of bar.notes){
-        assert([2,4,6,9,11].includes(n.m%12)&&n.v<=.4&&n.d>0&&Number.isFinite(n.at));
+        heard.add(n.who);
+        const [lo,hi]=b.by.get(n.who).info.range;
+        assert(pitches.has(n.m%12)&&n.m>=lo&&n.m<=hi&&n.v<=.4&&n.d>0&&Number.isFinite(n.at),band.name+' '+JSON.stringify(n));
       }
     }
+    assert.equal(heard.size,4,band.name+' has a silent player');
     assert.equal(b.bar().state.concert.index,0);
     assert(b.segue(4));
     for(let j=0;j<3;j++)assert.equal(b.bar().state.concert.to,null);

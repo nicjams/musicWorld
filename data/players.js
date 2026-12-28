@@ -6574,12 +6574,40 @@ export const PLAYERS = {
   }
 };
 
-for(const [id,name,instrument,shirt,hair,style] of [
-  ['lark','Anya Lake','bamboo','#cb633c','#452527','short'],
-  ['reed','Ren Fields','windharp','#638a9a','#372226','crop'],
-  ['moss','Sol Green','bowls','#b382b4','#503325','wild'],
-  ['fern','Ira West','tongue','#ce923a','#402b1f','short']
+// The ambient quartets. Clothes take their colours from the ground they stand on; temperaments come from its weather.
+// note: what each of them learned from the place.
+const WILD_TRAITS={
+  meadow:{density:.18,space:.86,chromatic:0,legato:.88,patience:.92,listen:.94,dynamics:.28,leap:.18},
+  cove:{density:.34,space:.62,chromatic:0,legato:.9,patience:.8,listen:.92,dynamics:.62,leap:.3},
+  canyon:{density:.18,space:.88,chromatic:0,legato:.72,patience:.97,listen:.98,dynamics:.4,leap:.36},
+  tarn:{density:.17,space:.86,chromatic:0,legato:.98,patience:1,listen:.95,dynamics:.22,leap:.24},
+  hollow:{density:.42,space:.66,chromatic:0,legato:.6,patience:.84,listen:.97,dynamics:.34,leap:.42}
+};
+for(const [folder,id,name,instrument,look,note] of [
+  ['meadow','lark','Anya Lake','bamboo',{shirt:'#cb633c',hair:'#452527',style:'short'},'one breath to a phrase, like wind over grass'],
+  ['meadow','reed','Ren Fields','windharp',{shirt:'#638a9a',hair:'#372226',style:'crop'},'answers when the wind drops'],
+  ['meadow','moss','Sol Green','bowls',{shirt:'#b382b4',hair:'#503325',style:'wild'},'lets a bowl ring until it is really over'],
+  ['meadow','fern','Ira West','tongue',{shirt:'#ce923a',hair:'#402b1f',style:'short'},'plays the stones in the stream'],
+
+  ['cove','marlo','Marlo Finisterre','shellhorn',{shirt:'#28566b',pants:'#d8cbb0',shoes:'#8a7358',hair:'#a99e92',style:'short',beard:'full',hat:'beanie #c4572f',skin:'#c98f68'},'keeps the light; calls only from the top of a wave'],
+  ['cove','isolde','Isolde Tern','tideharp',{shirt:'#e9e4d6',pants:'#3e6672',shoes:'#8a7358',hair:'#b5633a',style:'long',skin:'#efc8a8'},'runs up the beach and back down with every phrase'],
+  ['cove','pim','Pim Sandoval','seaglass',{shirt:'#5fae9f',pants:'#c9b78f',shoes:'#6f5a44',hair:'#1f1a18',style:'curly',glasses:true,skin:'#a86f4b'},'tunes what the tide leaves'],
+  ['cove','wrack','Joss Wrack','driftwood',{shirt:'#d9a441',pants:'#4a5a5e',shoes:'#5a4a3c',hair:'#2a2220',style:'bun',skin:'#7d5238'},'hears boards knocking under a pier'],
+
+  ['canyon','sable','Sable Reyes','canyonflute',{shirt:'#b5482f',pants:'#4b3a34',shoes:'#6b4028',hair:'#191416',style:'long',hat:'headband #3f8f8a',skin:'#a9704a'},'calls once, then waits for the wall to finish'],
+  ['canyon','dusty','Dusty Calloway','slide',{shirt:'#d8b079',pants:'#5a4a52',shoes:'#5a3622',hair:'#8b8078',style:'receding',beard:'goatee',hat:'cowboy #6b4630',skin:'#d9a07a'},'is the echo, half a step behind'],
+  ['canyon','mica','Mica Stone','stones',{shirt:'#6a4a78',pants:'#c79a6a',shoes:'#6b4028',hair:'#3a211a',style:'pony',skin:'#8b5a3c'},'taps the rock to hear how old it is'],
+  ['canyon','adobe','Tomas Adobe','claypots',{shirt:'#3f7f80',pants:'#7b4632',shoes:'#4a2f22',hair:'#141214',style:'crop',beard:'full',skin:'#6f4530'},'plays the heat leaving the ground'],
+
+  ['tarn','eira','Eira Vinter','airvoice',{shirt:'#e8eef5',pants:'#33475e',shoes:'#2a2a30',hair:'#e6dcc4',style:'long',hat:'beanie #9c2f3a',skin:'#f3d3bd'},'sings in long bands of colour'],
+  ['tarn','bo','Bo Lindqvist','frostcello',{shirt:'#234a6b',pants:'#2c3440',shoes:'#22242a',hair:'#c9b48c',style:'bob',beard:'bushy',skin:'#e9bd9c'},'bows as slowly as ice thickens'],
+  ['tarn','noor','Noor Halde','glassharp',{shirt:'#5a3f7d',pants:'#39465a',shoes:'#22242a',hair:'#17151b',style:'bun',hat:'beanie #d9c9a4',skin:'#b98058'},'fills each glass from the lake'],
+  ['tarn','siku','Siku Frost','icebells',{shirt:'#2f8f86',pants:'#2f3b4c',shoes:'#22242a',hair:'#141318',style:'short',hat:'beanie #e8eef5',skin:'#b07a55'},'rings back what was sung a while ago'],
+
+  ['hollow','wren','Wren Hallow','rainreed',{shirt:'#4f7a43',pants:'#5a4a38',shoes:'#3a2c22',hair:'#5a2f22',style:'curly',skin:'#e3b491'},'plays from inside the bamboo'],
+  ['hollow','kaya','Kaya Brook','mossguitar',{shirt:'#c9b25a',pants:'#3f5444',shoes:'#3a2c22',hair:'#15120f',style:'bob',glasses:true,skin:'#c18a5f'},'follows one drop down the leaves'],
+  ['hollow','dew','Dewey Lin','chimes',{shirt:'#c6573c',pants:'#4a5446',shoes:'#3a2c22',hair:'#1b1719',style:'crop',skin:'#dba980'},'counts drips, loses count, keeps the mistake'],
+  ['hollow','umber','Umber Okoro','raindrum',{shirt:'#2f5f5c',pants:'#6b5438',shoes:'#3a2c22',hair:'#120f0f',style:'afro',skin:'#5f3c29'},'waits until the drops agree on a beat']
 ]){
-  PLAYERS[id]={name,folder:'meadow',plays:[instrument],look:{shirt,hair,style,pants:'#394952'},
-    traits:{density:.18,space:.86,chromatic:0,legato:.88,patience:.92,listen:.94,dynamics:.28,leap:.18}};
+  PLAYERS[id]={name,folder,plays:[instrument],look:{pants:'#394952',...look},traits:{...WILD_TRAITS[folder]},note};
 }

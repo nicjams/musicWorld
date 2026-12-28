@@ -109,5 +109,9 @@
   "cards/record.webp": "0f931c9886145f4a51ea9a504a6ea669ffcf693321c5a06ec984944a9ae74810",
   "cards/tour.webp": "2fe048aac6366ea5f9e70926ed12d937ffb1f640660e9826b73edd6587bd212c",
   "cards/watch.webp": "8a605db0fa9142442307ae3bba8074ff70384f07774ca64fcfb7d0f75a21d5dc",
-  "venues/previews/meadow.webp": "e745e9f92375cb9fcdfd34513441c14feed40f23fe4bd61afdeccb60f75e0297"
+  "venues/previews/meadow.webp": "eb19ee0212c1ea6848f692c0bbb82aeb405262832fdbb0f74fc3e6aa94ba0d3c",
+  "venues/previews/cove.webp": "0cf320a142aaaade8451b7b6f84f5b25ca8e83a5137d00e040534fb40c4bee78",
+  "venues/previews/canyon.webp": "ff7d404f83e8e50401836c6b5cfb359b13161570d67feebb0f5b3f02f4d215bd",
+  "venues/previews/tarn.webp": "8d9e658a4d9dba0f9934813bfb4b88acdcf9199f90171bc43503e48fc3c9c49f",
+  "venues/previews/hollow.webp": "979cc1a2040fb526704d05801f4c659232eb6d45430509bb49046f26bf972a99"
 }

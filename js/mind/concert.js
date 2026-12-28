@@ -1,4 +1,4 @@
-import {drift} from './meadow.js';
+import {drift,isPlace} from './places.js';
 // One band and one beat timeline for the entire set, including all tempo and meter changes.
 import {Band} from './band.js';
 import {chart,arrangement} from './songbook.js';
@@ -24,8 +24,8 @@ export class Concert extends Band {
     this.index=start;
     this.bandName=band.name;
     this.protocol={name:band.name+' live'};
-    this.ambient=band.id==='meadow';
-    this.story=this.ambient?drift(this):this.perform();
+    this.ambient=isPlace(band.id);
+    this.story=this.ambient?drift(this,band.id):this.perform();
     this.destination=null;
     this.crossing=false;
   }

@@ -313,11 +313,26 @@
 #tools #keyDock .hint {margin:6px 0}
 @media(max-height:650px),(max-width:760px){#tools .consoleStrip {position:static}}
 
-#sessions button[data-room=meadow] {grid-column:1/-1;background:linear-gradient(90deg,#18372df5,#1b342b54),url(venues/previews/meadow.webp) center 60%/cover;color:#ffefc8}
-#sessions button[data-room=meadow] small {color:#e1f4cc}
+#sessions button[data-wild] {background:linear-gradient(90deg,#14251ff0,#14251f59),var(--shot) center 58%/cover;color:#fff3d6}
+#sessions button[data-wild] small {color:#e4eede}
+#sessions button[data-wild=meadow] {grid-column:1/-1}
+#sessions button[data-wild]:before {background:var(--tone)}
+#sessions button[data-wild=cove] {--tone:#7fd0bd}#sessions button[data-wild=canyon] {--tone:#ff8a55}#sessions button[data-wild=tarn] {--tone:#8fc4ff}#sessions button[data-wild=hollow] {--tone:#b5d86b}
+#wild {display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:6px}
+#home #wild button {grid-column:span 2;display:grid;grid-template-rows:auto auto auto 1fr;gap:3px;margin:0;padding:0 0 14px;overflow:hidden;text-align:left;border-radius:16px;width:auto}
+#home #wild button:nth-child(-n+2) {grid-column:span 3}
+#wild img {width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin-bottom:8px}
+#wild button:nth-child(-n+2) img {aspect-ratio:2.05}
+#wild :is(b,span,small) {padding:0 16px}
+#wild b {font-size:18px;letter-spacing:-.02em}#wild span {color:#f7cc94;font-size:14px;font-weight:600}#wild small {font-size:13px;line-height:1.4;opacity:.84;font-weight:400}
+#home:has(#wild) {position:fixed;inset:0;height:auto!important;max-height:none!important;z-index:40;width:auto;max-width:none;overflow:auto;justify-content:flex-start}
+#home:has(#wild) #setup {width:min(1120px,100%);max-width:none;margin:0 auto}
+#home:has(#wild) h1 {margin:4px 0 6px}#home:has(#wild) p {max-width:none;margin:0 0 14px}
+#home #wild small {font-family:inherit;margin:0}
+@media(max-width:700px){#wild{grid-template-columns:1fr 1fr;gap:10px}#home #wild button,#home #wild button:nth-child(-n+2){grid-column:auto}#home #wild button:first-child{grid-column:1/-1}#wild :is(b,span,small){padding:0 11px}#wild small{display:none}#wild b{font-size:15px}}
 #natureMix label:not(.tick) {display:grid;align-items:center;grid-template-columns:116px 1fr 40px;gap:8px;margin:10px 0;font-size:13px}
 #natureMix output {text-align:right;color:#a5dfc8;font-variant-numeric:tabular-nums}
 #natureMix input {accent-color:#a5dfc8}
-#home #extras #openMeadow {color:#b4ebbf}
+#home #extras #openWild {color:#b4ebbf}
 @media(max-width:700px){#home #extras button {font-size:12px}#extras{gap:8px}}
 @media(max-width:370px){#home #extras button {font-size:11px}}
