@@ -44,7 +44,7 @@ const doc = new DOMParser().parseFromString(await (await fetch('venues/index.htm
 await import('../venues/js/main.js'); const H = window.__venues, venues = window.venues; for (const i of document.querySelectorAll('#venue img')) { const s = i.getAttribute('src'); if (s?.startsWith('vendor/')) i.src = 'venues/' + s; } const houseButton = $('#play'); houseButton.hidden = true; if (document.body.classList.contains('folded')) $('#fold').click(); { const r = $('#style')?.closest('.r'); if (r) r.hidden = true; const n = $('#notes')?.closest('.tick'); if (n) n.hidden = true; }
 
 // ---------------------------------------------------------------- sound, time, figures
-const sound = new Sound(), app = { get world() { return H.world; }, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, onfigure: (id, bad) => { const c = document.querySelector(`.who[data-id="${id}"]`); if (c && bad) c.querySelector('small').innerHTML = '<span class="bad">This instrument could not be put in their hands yet; it still sounds.</span>'; } };
+const sound = new Sound(), app = { get garden(){return S.garden!==false;}, relight:()=>H.relight(), get world() { return H.world; }, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, onfigure: (id, bad) => { const c = document.querySelector(`.who[data-id="${id}"]`); if (c && bad) c.querySelector('small').innerHTML = '<span class="bad">This instrument could not be put in their hands yet; it still sounds.</span>'; } };
 const show = (app.show = new Show(sound, { bar: onBar, note: onNote, cue: (c) => { stage.cue(c); if (c.kind === 'hey') bubble(c.from, 'Hey!'); }, say, over })), stage = (app.stage = new Stage(app)); let art = null, director = null, state = null; const camera = new Camera({ stage, venues: H });
 const partGuide=guide(show);
 const narrow=matchMedia('(max-width:760px), (max-height:560px)');
@@ -278,7 +278,12 @@ let lastArt = 0; const paintLoop = (ms) => { requestAnimationFrame(paintLoop); c
 // ---------------------------------------------------------------- tabs, and in we go
 function tabTo(t) { S.tab = t; save(); for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.t === t); for (const d of document.querySelectorAll('.tab')) d.classList.toggle('on', d.dataset.t === t); if (t === 'music' && S.mode === 'score') { shelf(); drawPiece(); } } for (const b of document.querySelectorAll('#tabs button')) b.onclick = () => tabTo(b.dataset.t);
 const sessions = $('#sessions');
+$('#gardenFinish').checked=app.garden;
+$('#gardenFinish').onchange=e=>{
+  S.garden=e.target.checked;save();stage.finishRoom(S.garden);
+};
 function highlightRoom() {
+  $('#gardenSetting').hidden=stage.world.v.id!=='atrium';
   for (const b of sessions.children) b.setAttribute('aria-pressed',b.dataset.room===stage.world.v.id);
 }
 for (const {id,name,short} of studios) {

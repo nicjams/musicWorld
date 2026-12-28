@@ -6,6 +6,8 @@ import { Body, V } from './body.js';
 /** One musician on the stage. figure.group has its feet at the origin and faces +z (the audience). */
 export async function createPlayer({ look, instrument, tone = {}, seed = 1 }) {
   const info = INSTRUMENTS[instrument], body = new Body(look), group = new THREE.Group(); group.add(body.group);
+  // Mark the figure before instruments attach meshes to its hands or torso.
+  body.group.traverse(o=>{if(o.isMesh)o.userData.performer=true;});
   const mod = await import(`./props/${info.prop}.js`), prop = await mod.make({ body, group, instrument, info, tone, seed });
   return {
     group, body, prop, instrument,

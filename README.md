@@ -11,6 +11,12 @@
 
 The spaces are original interpretations. All performers are fictional. The improvisation engine plans a bar at a time using each player's traits, harmony and recent notes.
 
+## Glass Garden lighting
+
+In Glass Garden, use **Room → Glass Garden shaders** to compare the new lighting and materials with the original scene. The preference is saved in this browser. **House lights** fades the daylight, window reflections and drifting dust. Reduced-motion mode freezes the dust and disables string vibration.
+
+The GLSL additions in `js/glass/` extend the existing Three.js materials. The electric guitar, bass and fretless bass use screen-space strings driven by the fingering engine. The original materials and solid strings return when the switch is off or the band moves to another venue. The light shafts and window reflections are approximations. On slower devices, use adaptive detail or switch off the shaders.
+
 ## Playing along
 
 Choose **Room → Browse** for 44 venue previews sorted into five groups. The current band travels with you. **Room → Detail** offers adaptive rendering or a higher fixed resolution within the pixel budget. Direct room and song links bypass the homepage.

@@ -2,6 +2,8 @@
 <script type="importmap">{"imports":{"three":"../venues/vendor/three/three.module.min.js","three/addons/":"../venues/vendor/three/addons/","three/addons/loaders/":"../instruments/lilypond/web/vendor/three/addons/loaders/","three/addons/utils/":"../instruments/lilypond/web/vendor/three/addons/utils/"}}</script>
 <pre>Checking instruments…</pre>
 <script type="module">
+import {dress} from '../js/glass/materials.js';
+import {strings} from '../js/glass/strings.js';
 import {createPlayer} from '../js/bodies/player.js';
 import {INSTRUMENTS} from '../js/instruments.js';
 const log=document.querySelector('pre');
@@ -13,6 +15,23 @@ for(const [instrument,info] of Object.entries(INSTRUMENTS)){
     player.update(.016,{now:1,notes:[{t:1,m,d:.4,v:.7}],beat:1,bpm:90,meter:4,energy:.6,playing:true,lead:true});
     player.group.updateMatrixWorld(true);
     player.group.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))throw Error('Invalid transform')});
+    const originals=new Map(),day={value:.93};
+    player.group.traverse(o=>{if(o.isMesh)originals.set(o,o.material);});
+    const restore=dress(player,day);
+    if(!player.body.trunk.material.customProgramCacheKey().endsWith('-player'))throw Error('Missing player shader');
+    if(['bass','fretless','guitar'].includes(instrument)){
+      const {model,score}=player.prop.strings;
+      const wires=strings({model,score},day);
+      wires.update(1.03,false);
+      const hits=model.children.at(-1).material.uniforms.hits.value;
+      if(!hits.some(h=>h.y>0&&h.z>0&&h.z<=1))throw Error('No string response');
+      wires.update(1.04,true);
+      if(hits.some(h=>h.y))throw Error('Reduced motion');
+      wires.dispose();
+      if(!model.children.find(o=>o.userData.wires)?.visible)throw Error('Missing original strings');
+    }
+    restore();
+    for(const [o,m] of originals)if(o.material!==m)throw Error('Material leaked');
     player.dispose();pass++;
   }catch(e){log.textContent+='\nFAIL '+instrument+' '+e.message;}
 }

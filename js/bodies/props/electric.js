@@ -53,7 +53,7 @@ export function electric(bass, fretless, finish) {
     parts.box(ink,.074,.019,.006,[0,y,.006]);
     for(let i=0;i<n;i++)post((i-(n-1)/2)*(.052/(n-1)),y,.0019,.0057);
   }
-  const lines=[];
+  const lines=[],wires=new Lump();
   for(let i=0;i<n;i++){
     const a=i-(n-1)/2,x=a*(bass?.019:.0105),X=a*(bass?.0102:.0072);
     const z=bass?.014:.012,Z=.0098,y=scale+.027+i*(bass?.039:.024);
@@ -62,17 +62,19 @@ export function electric(bass, fretless, finish) {
     post(-.014,y,.005);
     metal.box(chrome,.022,.004,.004,[-.027,y,-.006]);
     metal.ball(chrome,.01,[-.04,y,-.006],[.7,1,.38]);
-    const wire=(x,y,z,X,Y,Z)=>{
+    const wire=(x,y,z,X,Y,Z,target=metal)=>{
       const delta=new T.Vector3(X-x,Y-y,Z-z),r=(bass?.0012:.00065)*(1-.72*i/(n-1));
       const g=new T.CylinderGeometry(r,r,delta.length(),6);
       g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize()));
-      metal.add(g,chrome,{at:[(x+X)/2,(y+Y)/2,(z+Z)/2]});
+      target.add(g,chrome,{at:[(x+X)/2,(y+Y)/2,(z+Z)/2]});
     };
-    wire(x,0,z,X,scale,Z);wire(X,scale,Z,-.014,y,.009);
+    wire(x,0,z,X,scale,Z,wires);wire(X,scale,Z,-.014,y,.009);
   }
   for(let i=0;i<3;i++)post(.064+.014*i,.048-.031*i,.011,.01);
   const hardware=metal.mesh(.23); hardware.material.metalness=.44;
-  group.add(parts.mesh(.48),hardware);
+  const strings=wires.mesh(.23);
+  strings.material.metalness=.44;strings.userData.wires=true;
+  group.add(parts.mesh(.48),hardware,strings);
   group.userData={scale,lines,horn:[-.115,.303*stretch,-.02],tail:[0,-.145*stretch,-.02],back:-.045};
   return group;
 }

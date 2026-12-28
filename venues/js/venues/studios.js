@@ -147,7 +147,7 @@ function gardenWindow(k,w,h,d,r){
   }
   const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
   const view=new T.Mesh(new T.PlaneGeometry(w*1.86,h-.6),new T.MeshBasicMaterial({map:texture,toneMapped:false}));
-  view.position.set(0,h/2,-d+.08);k.put(view);(k.trash ||= []).push(texture);
+  k.gardenView=view;view.position.set(0,h/2,-d+.08);k.put(view);(k.trash ||= []).push(texture);
   for(let i=-4;i<=4;i++)k.box(wood,.084,h,.14,i*w*.23,0,-d+.19);
   for(const f of [.08,.68,.93])k.box(wood,2*w,.092,.16,0,h*f,-d+.19);
 }

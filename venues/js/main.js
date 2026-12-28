@@ -57,7 +57,7 @@ function people() { // how many came: the figures, the cheering, and the line in
 }
 function setKey() { // one shadow-casting light from above (inside: just under the ceiling, so balconies shade what is below them)
   const k = world.k.key || {}, out = world.k.outdoor, w = k.w || 40, d = k.d || w, y = k.y || 12; key.userData = { E: k.E ?? (out ? 3.2 : 0.9), color: new THREE.Color(k.color || (out ? '#fff1dc' : '#ffe3c4')), out }; const c = key.shadow.camera; key.target.position.set(0, 0, k.cz ?? d * 0.3);
-  if (out) place(); else { key.position.set(w * 0.06, y, (k.cz ?? d * 0.3) - d * 0.08); }
+  if(k.source)key.position.fromArray(k.source);else if (out) place(); else { key.position.set(w * 0.06, y, (k.cz ?? d * 0.3) - d * 0.08); }
   Object.assign(c, { left: -w / 2, right: w / 2, top: d / 2, bottom: -d / 2, near: 0.05, far: out ? w * 4 : y + 12 }); key.shadow.normalBias = Math.max(w, d) / 2048 * 1.6; key.shadow.radius = out ? 2 : 5; c.updateProjectionMatrix(); key.shadow.needsUpdate = true;
 }
 function place() { const s = world.k.sun, w = (world.k.key?.w || 200), el = Math.max(0.16, -0.28 + 1.03 * S.day); key.position.copy(key.target.position).add(V3(s[0], el, s[2]).normalize().multiplyScalar(w * 1.6)); key.shadow.needsUpdate = true; }
@@ -166,6 +166,6 @@ addEventListener('click', (e) => { if (e.detail && e.target.closest?.('aside but
 addEventListener('keyup', (e) => { const k = e.key.toLowerCase(); keys.delete(k); if (k === 'x') flash(false); if (k === 'z') strobe(false); }); addEventListener('blur', () => keys.clear());
 { const j = $('#joy'), n = j.firstElementChild; const set = (e) => { const r = j.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1, l = Math.max(1, Math.hypot(x, y)); joy.x = x / l; joy.y = y / l; n.style.transform = `translate(${joy.x * 28}px,${joy.y * 28}px)`; }; j.onpointerdown = (e) => { j.setPointerCapture(e.pointerId); cam.go = null; set(e); }; j.onpointermove = (e) => { if (j.hasPointerCapture(e.pointerId)) set(e); }; j.onpointerup = j.onpointercancel = () => { joy.x = joy.y = 0; n.style.transform = ''; }; }
 
-window.__venues = { draw() { composer.render(0.016); }, S, cam, open, view, light, step, sound, VENUES, THREE, R, scene, get world() { return world; }, set: (o) => { Object.assign(S, o); if ('day' in o) { light(); if (world.k.outdoor) place(); } if ('crowd' in o) people(); if ('look' in o) lights(o.look, 0.1); if ('visual' in o) world.k.visual?.(o.visual); }, warp(b) { sound.t0 = sound.now() - b * 60 / sound.bpm; } };
+window.__venues = { relight(){setKey();light();}, draw() { composer.render(0.016); }, S, cam, open, view, light, step, sound, VENUES, THREE, R, scene, get world() { return world; }, set: (o) => { Object.assign(S, o); if ('day' in o) { light(); if (world.k.outdoor) place(); } if ('crowd' in o) people(); if ('look' in o) lights(o.look, 0.1); if ('visual' in o) world.k.visual?.(o.visual); }, warp(b) { sound.t0 = sound.now() - b * 60 / sound.bpm; } };
 const api = startApi({ get world() { return world; }, S, sound, open, lights, notes, black, flash, strobe, VENUES });
 if (innerWidth < 760) fold(true); size(); await open(location.hash.slice(1) || Q.get('v') || 'atrium', true); requestAnimationFrame(frame);
