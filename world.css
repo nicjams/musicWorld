@@ -110,3 +110,73 @@
 #midi:hover {background:#2b403a}
 @media(max-width:475px){#side{padding-inline:14px}#side header{margin-inline:-14px;padding-inline:14px}}
 @media(max-width:760px),(max-height:580px){#side header{position:static;padding-top:12px}.mast{margin-bottom:10px}#tabs{margin-top:6px}}
+
+/* Record sleeve and live room preview */
+.landing #side,.landing #hall>:not(canvas):not(#loading),#venue .venues {display:none}
+#home {position:relative;display:flex;flex-direction:column;justify-content:space-between;
+  width:clamp(360px,36vw,600px);flex:none;overflow:auto;padding:clamp(24px,4vw,68px);
+  border:0;color:#fff0d7;background:radial-gradient(ellipse at 15% 48%,#344b3a,transparent 74%),#152b25}
+#home:after {content:"";pointer-events:none;position:absolute;inset:0;opacity:.12;
+  background:repeating-radial-gradient(circle at 121% 31%,transparent 0 8px,#b7dfaa 8.5px,transparent 9px 14px)}
+#home>* {position:relative;z-index:1}
+.homebrand {display:flex;align-items:center;gap:12px;font:bold italic 25px Georgia,serif}
+#home small,.kicker {font:12px/1.5 ui-monospace,monospace;color:#c7d3bf}
+.kicker {text-transform:uppercase;letter-spacing:2px;color:#ffb481}
+.feature {padding-block:32px}
+#home h1 {font:normal clamp(76px,7.2vw,116px)/.87 Georgia,serif;letter-spacing:-.066em;margin:18px 0 24px}
+#home h1 em {color:#f7cc94}
+#home p {max-width:33ch;line-height:1.6;color:#ebeadc;margin-bottom:26px}
+#home button {display:block;width:100%;padding:13px 12px;border-radius:10px;border:1px solid #f8efd555;background:#18342b;font-weight:600;margin-top:10px}
+#home #launch {background:#ffa46a;color:#211c18;border-color:transparent}
+#home #resume {border:0;background:none;font-weight:400;font-size:14px}
+#home button:hover {filter:brightness(1.15);text-decoration:underline}
+#home button:disabled {opacity:.6}
+#backHome,#dismiss {margin-left:auto;background:#ffffff0a;border:1px solid #ffffff24;border-radius:50%;display:grid;place-items:center;width:36px;height:36px;flex:none}
+#chooseRoom {display:flex;gap:11px;align-items:center;text-align:left;padding:0 9px 0 0;width:100%;background:var(--surface);border-radius:10px;border:1px solid var(--border);overflow:hidden;margin-bottom:12px}
+#chooseRoom img {width:82px;height:65px;object-fit:cover}
+#chooseRoom b {margin-left:auto;color:var(--accent-ink);font-size:12px;white-space:nowrap}
+#gallery {width:min(1050px,94vw);height:min(850px,90dvh);background:#1b1b1f;color:#fff2df;border:1px solid #49464a;border-radius:18px;padding:0;overscroll-behavior:contain}
+#gallery::backdrop {background:#050709c9;backdrop-filter:blur(5px)}
+.galleryTop {background:#1b1b1ff5;position:sticky;top:0;z-index:1;padding:16px 22px;display:flex;align-items:center;border-bottom:1px solid #ffffff26}
+#venueTitle {font:italic bold 26px Georgia,serif;margin:0}
+#dismiss {font-size:23px;line-height:1}
+#rooms section {padding:18px 22px 8px;border:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr));gap:14px}
+#rooms section:last-child {padding-bottom:30px}
+#rooms h3 {grid-column:1/-1;color:#ffb481;margin:5px 0;font-size:16px}
+#rooms button {text-align:left;padding:0 0 12px;align-self:stretch;background:#28282c;display:flex;flex-direction:column;align-items:stretch;border-radius:10px;overflow:hidden;border:1px solid #3e3e43}
+#rooms img {width:100%;aspect-ratio:400/224;object-fit:cover}
+#rooms b,#rooms small {padding:0 12px}
+#rooms b {font-size:14px;margin-top:9px}
+#rooms small {color:#c1bbb4;font-size:12px}
+#rooms [aria-current=true],#rooms button:hover,#chooseRoom:hover,#backHome:hover,#dismiss:hover {border-color:#ffa46a;background:#3a2e29}
+#rooms [aria-current=true] b:before {content:"✓ ";color:#ffa46a}
+.performer #tags [data-id=you],#guide:not([hidden])~#now,body:has(#side #guide:not([hidden])) #now {display:none}
+#guide {position:absolute;z-index:1;top:10px;left:50%;transform:translateX(-50%);width:min(590px,76%);border-radius:10px;background:#fff6e8f2;color:#31251d;box-shadow:0 4px 20px #0003;pointer-events:none;padding:6px 10px}
+#guideTitle {font:600 12px ui-monospace,monospace;text-align:center}
+#guide svg {display:block;width:100%;max-height:15vh}
+.performer #views2 {bottom:8px;left:8px;right:8px;flex-wrap:nowrap;overflow:auto}
+.performer #views2 button {white-space:nowrap;min-height:28px;font-size:12px}
+@media(max-width:760px){
+  #home {width:100%;height:auto;max-height:62dvh;padding:18px 24px;order:1}
+  #home small,.kicker {display:none}
+  .homebrand {font-size:19px}.homebrand svg {width:30px;height:30px}
+  .feature {padding:0}
+  #home h1 {font-size:clamp(39px,10.4vw,64px);margin:14px 0 10px}
+  #home br {display:none}#home em:before {content:" "}
+  #home p {margin:0;font-size:14px;max-width:44ch}
+  #home button {padding:10px}
+  #rooms section {padding:12px;grid-template-columns:1fr 1fr;gap:9px}
+  #rooms b,#rooms small {padding-inline:8px}
+  #guide {left:6px;top:6px;width:calc(100% - 62px);transform:none}
+}
+#guide {width:min(480px,72%);top:6px}
+@media(max-width:760px){#guide{width:calc(100% - 62px)}}
+
+#side #guide {position:sticky;top:0;z-index:3;left:auto;transform:none;margin:0 auto;width:100%;border-radius:0 0 8px 8px}
+#side #guide svg {max-height:75px}
+#side:has(#guide:not([hidden])) header {position:static}
+@media(max-width:760px){
+  .performer #views2 {bottom:auto;top:6px;max-width:calc(100% - 70px)}
+  .performer #views2 button:not([data-v=auto]):not([data-v=eyes]) {display:none}
+  .performer #views2 button[data-v=eyes] {display:none}
+}

@@ -1,3 +1,4 @@
+import {edges} from './edges.js';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -27,11 +28,17 @@ const pool = Array.from({ length: 6 }, () => { const l = new THREE.PointLight(0x
 const composer = new EffectComposer(R, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 })), bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.42, 0.62, 1.0); composer.addPass(new RenderPass(scene, camera));
 // one invalid pixel would spread through the bloom and black out the frame
 composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 c=texture2D(tDiffuse,vUv).rgb; bvec3 ok=bvec3(c.r>=0.&&c.r<1e5,c.g>=0.&&c.g<1e5,c.b>=0.&&c.b<1e5); gl_FragColor=vec4(ok.r?min(c.r,60.):0.,ok.g?min(c.g,60.):0.,ok.b?min(c.b,60.):0.,1.); }' }));
-composer.addPass(bloom); composer.addPass(new OutputPass());
+composer.addPass(bloom); composer.addPass(new OutputPass()); composer.addPass(new ShaderPass(edges));
 
 // ---- state ----
 const S = { venue: null, day: 0, crowd: 0, look: 'auto', pal: 'Designed', visual: 'auto', notes: false, haze: 0.6, sound: false, tour: false, style: 'jam', theme: store.get('theme', null) };
-const sound = new Sound(); sound.vol = store.get('vol', 0.8); let world = null, busy = false, ratio = Math.min(devicePixelRatio, 1.5);
+const sound = new Sound(); sound.vol = store.get('vol', 0.8); let world = null, busy = false, ratio = Math.max(1,Math.min(devicePixelRatio, 2));
+let quality=store.get('quality','auto'), frames=0;
+const detail=document.querySelector('#detail');
+if(detail){
+  detail.value=quality;
+  detail.onchange=()=>{quality=detail.value;store.set('quality',quality);ratio=2;frames=0;size();};
+}
 const cam = { p: V3(0, 2, 10), yaw: 0, pitch: 0, fov: 65, fly: false, eye: 1.65, go: null, vy: 0, air: false }, keys = new Set();
 
 function dispose(o) { o.traverse((m) => { m.geometry?.dispose(); for (const x of [m.material].flat()) if (x) { if (x.map?.isCanvasTexture && !x.userData.key) x.map.dispose(); x.dispose(); } m.shadow?.dispose?.(); if (m.isInstancedMesh) m.dispose(); }); }
@@ -100,8 +107,22 @@ function step(dt) {
   if (S.sound) { const d = V3(0, 1, -2).sub(cam.p), a = Math.atan2(-d.x, -d.z) - cam.yaw; sound.hear(d.length() / sc, -Math.sin(a)); const b = sound.bands; u.uBands.value.set(b.x, b.y, b.z, b.w); } else u.uBands.value.set(0.25 + 0.55 * kick, 0.3 + 0.3 * kick, 0.25 + 0.2 * Math.sin(t * 2) ** 2, 0.2 + 0.2 * Math.sin(t * 3.1) ** 2);
   if (S.tour) { tourT += dt; if (tourT > 11) { tourT = 0; const n = world.v.views.length; if ((S.view ?? 0) + 1 < n) view((S.view ?? 0) + 1); else open(VENUES[(VENUES.indexOf(world.v) + 1) % VENUES.length].id); } }
 }
-function frame(ms) { requestAnimationFrame(frame); const dt = Math.min(0.1, (ms - last) / 1000 || 0.016); last = ms; if (document.hidden) return; step(dt); composer.render(dt); if (!busy && !Q.has('shot')) { slow = slow * 0.96 + dt * 0.04; if (slow > 0.023 && ratio > 0.8) { ratio *= 0.85; slow = 0.016; size(); } } }
-function size() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; R.setPixelRatio(ratio); R.setSize(w, h, false); composer.setPixelRatio(ratio); composer.setSize(w, h); camera.aspect = w / h; }
+function frame(ms) { requestAnimationFrame(frame); const dt = Math.min(0.1, (ms - last) / 1000 || 0.016); last = ms; if (document.hidden) return; step(dt); composer.render(dt); if (busy || Q.has('shot') || quality!=='auto')return;
+  slow=slow*.95+dt*.05;
+  if(++frames<100)return;
+  frames=0;
+  const target=slow>.029?ratio-.25:slow<.018?ratio+.25:ratio;
+  const next=Math.max(1,Math.min(maxRatio(),target));
+  if(Math.abs(next-ratio)>.02){ratio=next;size();}
+}
+function maxRatio(){
+  const pixels=canvas.clientWidth*canvas.clientHeight||1;
+  const cap=quality==='high'?2:Math.max(1.25,Math.min(2,devicePixelRatio));
+  return Math.max(1,Math.min(cap,Math.sqrt(4200000/pixels)));
+}
+function size() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+  ratio=quality==='high'?maxRatio():Math.min(ratio,maxRatio());
+  R.setPixelRatio(ratio); R.setSize(w, h, false); composer.setPixelRatio(ratio); composer.setSize(w, h); camera.aspect = w / h; }
 new ResizeObserver(size).observe(canvas);
 
 // ---- panel ----

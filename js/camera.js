@@ -27,5 +27,27 @@ export class Camera {
       p.x=Math.min(room.w/2-.12,Math.max(.12-room.w/2,p.x));
     }
     const d = s.look.clone().sub(p); cam.go = null; cam.fly = true; cam.p.copy(p); cam.yaw = Math.atan2(-d.x, -d.z); cam.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); cam.fov = s.fov; }
-  update(dt) { if (!this.on || !this.shot) return; this.t += dt; const u = Math.min(1.3, this.t / (this.len || 8)); this.apply(this.shot, u); }
+  torso(body,visible){
+    body.head.visible=body.trunk.visible=visible;
+    body.firstPerson=!visible;
+  }
+  firstPerson(active){
+    this.eyes=active;
+    const body=this.stage.figures.get('you')?.fig.body;
+    if(body)this.torso(body,!active);
+    if(active)this.follow=false;
+  }
+  instrument(){
+    const f=this.stage.figures.get('you');
+    if(!f)return;
+    const body=f.fig.body;
+    this.torso(body,false);
+    const info=this.stage.list.find(p=>p.id==='you')?.info;
+    const seated=info?.sit,close=['strings','bowed','brass','winds'].includes(info?.family);
+    const eye=body.group.localToWorld(V(0,seated?1.22:1.63,close?-.07:.028));
+    const cam=this.H.cam;
+    cam.go=null;cam.fly=true;cam.p.copy(eye);
+    cam.yaw=0;cam.pitch=seated?-.28:close?-.44:-.36;cam.fov=95;
+  }
+  update(dt) { if(this.eyes){this.instrument();return;} if (!this.on || !this.shot) return; this.t += dt; const u = Math.min(1.3, this.t / (this.len || 8)); this.apply(this.shot, u); }
 }

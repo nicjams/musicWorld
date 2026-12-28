@@ -296,6 +296,7 @@ export class Strap {
     this.m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: 0.75, side: THREE.DoubleSide })); this.m.castShadow = true; this.m.frustumCulled = false; group.add(this.m);
   }
   draw(body, held, { horn, tail }) {
+    this.m.visible=!body.firstPerson;
     const b = this.b, T = [[0.102 * b, 0.27, 0.122 * b], [0.112 * b, 0.4, 0.112 * b], [0.098, 0.492, 0.045], [0.088, 0.497, -0.035], [0.065, 0.4, -0.122 * b], [-0.03, 0.24, -0.128 * b], [-0.115 * b, 0.1, -0.108 * b], [-0.178 * b, 0.02, -0.03]].map((p) => body.at(...p));
     const c = new THREE.CatmullRomCurve3([held.p(horn), ...T, held.p(tail)], false, 'centripetal'), P = this.m.geometry.attributes.position, N = this.m.geometry.attributes.normal, mid = body.at(0, 0.3, 0), iq = body.q.clone().invert();
     for (let i = 0; i <= this.n; i++) { const p = c.getPoint(i / this.n), t = c.getTangent(i / this.n), o = p.clone().sub(mid).applyQuaternion(iq); o.set(o.x * 0.5, Math.max(0, o.y - 0.14) * 3, o.z).applyQuaternion(body.q).normalize(); const w = t.cross(o).normalize().multiplyScalar(this.w / 2); P.setXYZ(2 * i, p.x + w.x, p.y + w.y, p.z + w.z); P.setXYZ(2 * i + 1, p.x - w.x, p.y - w.y, p.z - w.z); N.setXYZ(2 * i, o.x, o.y, o.z); N.setXYZ(2 * i + 1, o.x, o.y, o.z); }

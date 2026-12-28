@@ -1,1 +1,1 @@
-{"name":"music-world","type":"module","private":true,"scripts":{"test":"node tests/public.mjs && node tests/songbook.mjs && node tests/concert.mjs && node tests/strings.mjs && node tests/show.mjs && node tests/plot.mjs && node tests/score.mjs 1 && node tests/stress.mjs"}}
+{"name":"music-world","type":"module","private":true,"scripts":{"test":"node tests/public.mjs && node tests/guide.mjs && node tests/songbook.mjs && node tests/concert.mjs && node tests/strings.mjs && node tests/show.mjs && node tests/plot.mjs && node tests/score.mjs 1 && node tests/stress.mjs"}}

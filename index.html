@@ -10,10 +10,30 @@
 <script type="importmap">{ "imports": { "three": "./venues/vendor/three/three.module.min.js", "three/addons/loaders/": "./instruments/lilypond/web/vendor/three/addons/loaders/", "three/addons/utils/": "./instruments/lilypond/web/vendor/three/addons/utils/", "three/addons/": "./venues/vendor/three/addons/" } }</script>
 </head>
 <body class="loading">
+<section id="home" hidden aria-label="Music World home">
+  <div class="homebrand"><svg aria-hidden="true" viewBox="0 0 48 48" width="46" height="46">
+        <circle cx="24" cy="24" r="23" fill="#ff965e"/>
+        <g stroke="#201e21" stroke-width="2" fill="none">
+          <circle cx="24" cy="24" r="17"/><ellipse cx="24" cy="24" rx="9" ry="17"/>
+          <path d="M9 16q15 4 30 0M9 32q15-4 30 0M7 24h34"/>
+          <circle cx="24" cy="24" r="6" fill="#201e21"/>
+        </g><circle cx="24" cy="24" r="2" fill="#ffdb98"/>
+      </svg> Music World</div>
+  <div class="feature">
+    <div class="kicker">Featured session</div>
+    <h1>Glass<br><em>Garden</em></h1>
+    <p>Warm Rhodes, saxophone and a hillside view. Six neo-soul tunes with room to improvise.</p>
+    <button id="launch" disabled>▶ &nbsp; Play Glass Garden</button>
+    <button id="browse" disabled>Explore venues <span>↗</span></button>
+    <button id="resume" disabled>Open studio controls →</button>
+  </div>
+  <small>27 bands &nbsp; / &nbsp; 44 venues &nbsp; / &nbsp; 51 originals</small>
+</section>
 <main id="hall">
+  <div id="guide" hidden><div id="guideTitle"></div><svg viewBox="0 0 600 104" role="img" aria-label="Live part"></svg></div>
   <div id="now" aria-live="polite"><p id="what"></p><p id="why"></p><ol id="feed"></ol></div>
   <div id="tags" aria-hidden="true"></div>
-  <div id="views2" role="group" aria-label="Where to watch from"><button type="button" data-v="auto">Follow the music</button><button type="button" data-v="front">Front row</button><button type="button" data-v="wide">From afar</button><button type="button" data-v="stage">On stage</button><button type="button" data-v="behind">Behind the drums</button></div>
+  <div id="views2" role="group" aria-label="Where to watch from"><button id="eyes" data-v="eyes" hidden>My instrument</button><button type="button" data-v="auto">Follow the music</button><button type="button" data-v="front">Front row</button><button type="button" data-v="wide">From afar</button><button type="button" data-v="stage">On stage</button><button type="button" data-v="behind">Behind the drums</button></div>
   <div id="signs" role="group" aria-label="Signs to the band" hidden></div>
 </main>
 <aside id="side" aria-label="Band, music, room and you">
@@ -28,6 +48,7 @@
         </g><circle cx="24" cy="24" r="2" fill="#ffdb98"/>
       </svg>
       <div><h1>Music World</h1><p id="bill"></p></div>
+      <button id="backHome" aria-label="Home" title="Home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button>
     </div>
     <div class="go"><button id="start" type="button" class="main"><span>Play</span></button><button id="skip" type="button" class="quiet" title="On to something else">Next</button></div>
     <nav id="tabs" role="tablist"><button type="button" role="tab" data-t="band"><svg aria-hidden="true" viewBox="0 0 22 22" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-3q0-4 5-4t5 4v3M5 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 4q5 2 0 6M16 12q4 0 4 6"/></svg>Band</button><button type="button" role="tab" data-t="music"><svg aria-hidden="true" viewBox="0 0 22 22" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16V5l11-2v11M8 9l11-2M8 16a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M19 14a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0"/></svg>Music</button><button type="button" role="tab" data-t="room"><svg aria-hidden="true" viewBox="0 0 22 22" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V7l8-4 8 4v11l-8 2zM11 3v11l8 4M3 18l8-4"/></svg>Room</button><button type="button" role="tab" data-t="you"><svg aria-hidden="true" viewBox="0 0 22 22" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19q0-6 7-6t7 6M7 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/></svg>You</button></nav>
@@ -62,10 +83,16 @@
     <div id="score" hidden><section><h2>Sheet music</h2><input id="find" type="search" placeholder="Bach, canon, flute, trio…" aria-label="Search the sheet music"><div id="shelf"></div></section>
       <section id="piece" hidden><h2 id="ptitle"></h2><p id="pinfo" class="hint"></p><div id="parts"></div><label class="r"><span>Speed</span><input id="speed" type="range" min="0.5" max="1.5" step="0.05" value="1"></label><button id="castit" type="button" class="quiet">Call the players it needs</button><label class="tick"><input id="after" type="checkbox" checked> Then improvise on its chords</label></section></div>
   </div>
-  <div class="tab" data-t="room"><section><h2>Pictures</h2><label class="r"><span>On stage</span><select id="art"></select></label><p id="artnote" class="hint"></p></section><section><h2>Who runs the lights</h2><div class="seg" id="lighting" role="radiogroup" aria-label="Lights"><button type="button" data-l="auto">The music</button><button type="button" data-l="notes">Every note</button><button type="button" data-l="hand">You</button></div></section><div id="venue"></div></div>
+  <div class="tab" data-t="room">
+    <section><h2>Venue</h2><button id="chooseRoom" aria-haspopup="dialog"><img alt=""><span></span><b>Browse ↗</b></button>
+      <label class="r"><span>Detail</span><select id="detail"><option value="auto">Adaptive</option><option value="high">High detail</option></select></label>
+    </section><section><h2>Pictures</h2><label class="r"><span>On stage</span><select id="art"></select></label><p id="artnote" class="hint"></p></section><section><h2>Who runs the lights</h2><div class="seg" id="lighting" role="radiogroup" aria-label="Lights"><button type="button" data-l="auto">The music</button><button type="button" data-l="notes">Every note</button><button type="button" data-l="hand">You</button></div></section><div id="venue"></div></div>
   <div class="tab" data-t="you">
     <section><h2>Sit in</h2><label class="tick"><input id="sit" type="checkbox"> Play with the band</label><label class="r"><span>Instrument</span><select id="mine"></select></label><label class="tick"><input id="typing" type="checkbox" checked> Use computer keyboard</label>
-      <div class="manual">
+      <div id="followPart" hidden>
+        <label class="r"><span>Follow</span><select id="part"></select></label>
+        <label class="r"><span>Guide</span><select id="notation"><option value="staff">Sheet music</option><option value="roll">Piano roll</option><option value="names">Note names</option><option value="chords">Chord symbols</option><option value="off">Off</option></select></label>
+      </div><div class="manual">
         <div id="ivories" role="group" aria-label="Piano keys"></div>
         <div class="octaves"><button id="downOct" aria-label="Lower octave">− <kbd>Z</kbd></button><output id="octave"></output><button id="upOct" aria-label="Raise octave">+ <kbd>X</kbd></button></div>
       </div><button id="midi" type="button" class="quiet">Connect a MIDI keyboard</button><p id="midinote" class="hint">Turn on Play with the band, then tap the keys or type to join in.</p></section>
@@ -73,6 +100,10 @@
     <section><h2>Watching</h2><label class="tick"><input id="names" type="checkbox" checked> Names over the players</label><label class="tick"><input id="talk" type="checkbox" checked> Say what is going on</label></section>
   </div>
 </aside>
+<dialog id="gallery" aria-labelledby="venueTitle">
+  <div class="galleryTop"><h2 id="venueTitle">Choose a venue</h2><button aria-label="Close venue selector" id="dismiss">×</button></div>
+  <div id="rooms"></div>
+</dialog>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

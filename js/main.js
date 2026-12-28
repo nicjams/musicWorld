@@ -1,3 +1,6 @@
+import {gallery} from './gallery.js';
+import {guide} from './guide.js';
+const landing=!location.hash&&!new URLSearchParams(location.search).has('song')&&!new URLSearchParams(location.search).has('v');
 import {Concert} from './mind/concert.js';
 import {SETS} from '../data/setlists.js';
 import {SONGS} from '../data/originals.js';
@@ -24,6 +27,17 @@ const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('musicWorld.public.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('musicWorld.public.' + k, JSON.stringify(v)); } catch { /* a private window */ } } }, ALL = { ...PLAYERS, ...HOUSE };
 const S = { tab: 'band', band: BANDS[0].id, cast: null, mode: 'concert', protocol: 'peak', options: {}, style: 'jam', key: 9, scale: 'mixolydian', tempo: 0, on: true, after: true, speed: 1, art: '', lights: 'auto', names: true, talk: true, typing: true, mine: 'rhodes', ...store.get('settings', {}) }, save = () => store.set('settings', { ...S, sit: undefined });
 let sitting = false;
+const home=$('#home');
+document.addEventListener('keydown',e=>{
+  if($('#gallery').open||!home.hidden)e.stopPropagation();
+},true);
+function homeScreen(active){
+  home.hidden=!active;
+  document.body.classList.toggle('landing',active);
+  $('#hall').inert=active;
+  if(active)history.replaceState(null,'',location.pathname+location.search);
+}
+homeScreen(landing);
 
 // ---------------------------------------------------------------- the room: Venues, with its own page's elements in ours
 const doc = new DOMParser().parseFromString(await (await fetch('venues/index.html')).text(), 'text/html'); { const hall = $('#hall'), v = $('#venue'); for (const n of [...doc.querySelector('main').children].reverse()) hall.prepend(document.adoptNode(n)); const aside = doc.querySelector('aside'); for (const n of [...aside.children]) v.append(document.adoptNode(n)); const head = v.querySelector('header'); if (head) { const s = document.createElement('section'); s.append(...head.childNodes); head.replaceWith(s); } }
@@ -32,6 +46,14 @@ await import('../venues/js/main.js'); const H = window.__venues, venues = window
 // ---------------------------------------------------------------- sound, time, figures
 const sound = new Sound(), app = { get world() { return H.world; }, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, onfigure: (id, bad) => { const c = document.querySelector(`.who[data-id="${id}"]`); if (c && bad) c.querySelector('small').innerHTML = '<span class="bad">This instrument could not be put in their hands yet; it still sounds.</span>'; } };
 const show = (app.show = new Show(sound, { bar: onBar, note: onNote, cue: (c) => { stage.cue(c); if (c.kind === 'hey') bubble(c.from, 'Hey!'); }, say, over })), stage = (app.stage = new Stage(app)); let art = null, director = null, state = null; const camera = new Camera({ stage, venues: H });
+const partGuide=guide(show);
+const narrow=matchMedia('(max-width:760px), (max-height:560px)');
+function dockGuide(){
+  if(narrow.matches)$('#side').prepend($('#guide'));
+  else $('#hall').insertBefore($('#guide'),$('#now'));
+}
+narrow.addEventListener('change',dockGuide);
+dockGuide();
 const R = H.sound; R.sched = () => {}; R.beat = () => show.beat(); R.energy = () => show.energy(); R.setStyle = () => {}; Object.defineProperty(R, 'bpm', { get: () => show.bar()?.bpm || 96, configurable: true });
 async function audio() { if (!R.on) { houseButton.click(); for (let i = 0; i < 60 && !(R.c && R.on); i++) await new Promise((r) => setTimeout(r, 20)); } await sound.start(R.c, R.bus); }
 
@@ -47,6 +69,7 @@ const extra = () => { const l = []; if (S.mode === 'jam' && S.protocol === 'cond
 function seat() { stage.arrange([...cast, ...extra()]); for (const [i, p] of stage.list.entries()) { const s = stage.world?.k.spots; if (!s || !stage.room) continue; const at = stage.places(stage.list.filter((q) => q.instrument !== 'conductor')).get(p.id); if (!at) continue; const n = 'world-' + p.id, had = s.find((x) => x.name === n), o = { name: n, role: n, at: [at.x, at.y, at.z], face: at.face, scale: stage.room.scale }; if (had) Object.assign(had, o); else s.push(o); void i; } voices(); tags(); }
 async function voices() { if (!R.c) return; await sound.start(R.c, R.bus); const list = stage.list.filter((p) => p.instrument !== 'conductor'), at = stage.room ? stage.places(list) : new Map(); for (const id of [...sound.voices.keys()]) { const p = list.find((x) => x.id === id); if (!p || p.instrument !== sound.voices.get(id).who.instrument) sound.leave(id); } await Promise.all(list.map(async (p) => { const x = (at.get(p.id)?.x || 0) / Math.max(3, (stage.room?.w || 8) / 2) * 0.75; if (sound.voices.has(p.id)) return sound.mix(p.id, x, 1); try { await sound.join({ ...p, roles: p.info.roles }, { x, bpm: show.bpm || 100 }); } catch (e) { console.error(p.name, e); } })); }
 function drawCast() {
+  partGuide.setup(cast);
   const b = bandOf(S.band); $('#bands').value = S.band || ''; $('#bandnote').textContent = b?.note || (cast.length ? 'Your own line-up.' : ''); $('#cast').replaceChildren(...cast.map((p, i) => { const c = el(`<div class="who" data-id="${p.id}"><i style="background:${stage.color(i)}"></i><b>${esc(p.name)}</b><button type="button" aria-label="${esc(p.name)} leaves">×</button><small>${esc(p.note || '')}</small><select aria-label="Instrument of ${esc(p.name)}">${options(p)}</select></div>`); c.querySelector('button').onclick = () => call(cast.filter((q) => q !== p).map((q) => [q.id, q.instrument])); c.querySelector('select').onchange = (e) => call(cast.map((q) => [q.id, q === p ? e.target.value : q.instrument]), { keep: true }); return c; }));
 }
 const FAM = { drums: 'Drums', strings: 'Strings', bowed: 'Bowed', winds: 'Winds', brass: 'Brass', voice: 'Voice', keys: 'Keyboards', mallets: 'Mallets', electronic: 'DJ & Electronic' }, instruments = (now, first = []) => (first.length ? `<optgroup label="Their own">${first.map((i) => `<option value="${i}"${i === now ? ' selected' : ''}>${esc(INSTRUMENTS[i].name)}</option>`).join('')}</optgroup>` : '') + Object.entries(FAM).map(([f, n]) => `<optgroup label="${n}">${Object.entries(INSTRUMENTS).filter(([i, x]) => (x.sound.electronic ? 'electronic' : x.family) === f && i !== 'conductor' && !first.includes(i)).map(([i, x]) => `<option value="${i}"${i === now ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join(''), options = (p) => instruments(p.instrument, p.plays);
@@ -194,7 +217,9 @@ function make() {
   if(S.mode==='concert'&&SETS[S.band])return new Concert(bandOf(S.band),jammers(),seed(),firstTune);
   if (S.mode==='original') return songBand(selected,jammers(),seed()); if (S.mode === 'score' && score) return new Reading({ players: cast, score, seed: seed(), tempo: S.speed }); const b = new Band({ cast: jammers(), style: S.style, key: S.key, mode: S.scale, tempo: S.tempo || undefined, protocol: S.protocol, options: S.options, seed: seed() }); b.you = sitting ? { id: 'you', T: { lead: 0.7 }, roles: ['lead'], info: INSTRUMENTS[S.mine] } : null; return b; }
 async function start() { if (!cast.length) { tabTo('band'); return; } $('#start').disabled = true; $('#start span').textContent = 'Tuning up…'; try { await audio(); await voices(); play(queued || make()); queued = null; } catch (e) { console.error(e); say('The sound did not start'); } $('#start').disabled = false; mark(); }
-function play(b) { state=null; feed.replaceChildren(); show.play(b); mark(); bill(b); } function restart() { play(make()); } function stop() { for(const c of document.querySelectorAll('#changes .current'))c.classList.remove('current'); show.stop(); if (R.on) houseButton.click(); state = null; reflectSet(); mark(); $('#what').textContent = $('#why').textContent = ''; }
+function play(b) {
+  if(sitting&&!(b instanceof Reading))b.you={id:'you',T:{lead:.7},roles:['lead'],info:INSTRUMENTS[S.mine]};
+  state=null; feed.replaceChildren(); show.play(b); mark(); bill(b); } function restart() { play(make()); } function stop() { for(const c of document.querySelectorAll('#changes .current'))c.classList.remove('current'); show.stop(); if (R.on) houseButton.click(); state = null; reflectSet(); mark(); $('#what').textContent = $('#why').textContent = ''; }
 function over(b) {
   if(b instanceof Concert){firstTune=0; stop(); $('#bill').textContent=b.bandName+' · End of set'; return;} if (b instanceof Reading && S.after && jammers().length) { say('And now without the page'); const j = new Band({ cast: jammers(), style: S.jamStyle && STYLES[S.jamStyle] ? S.jamStyle : jamStyle(b.score), protocol: S.protocol === 'conduct' ? 'peak' : S.protocol, options: {}, seed: seed() }), J = jamOn(b.score); j.tune({ style: j.styleId, key: J.key, mode: J.mode, form: J.form, tempo: J.tempo }); j.you = sitting ? { id: 'you', T: { lead: 0.7 }, roles: ['lead'], info: INSTRUMENTS[S.mine] } : null; setTimeout(() => play(j), 900); return; } if (b.song || !S.on || S.mode === 'score') { setTimeout(() => { if (!show.playing) stop(); }, 1500); return; } setTimeout(() => { if (!show.playing) another(); }, 2200); }
 const jamStyle = (s) => (cast.some((p) => p.info.roles.includes('drums')) ? (s.bars[0].beats === 3 ? 'waltz' : 'jam') : s.bars[0].beats === 3 ? 'waltz' : 'chamber');
@@ -229,12 +254,18 @@ function signs() { const on = S.mode === 'jam' && S.protocol === 'conduct', box 
 $('#hall').addEventListener('click', (e) => { if (e.target.closest('button')) return; const c = $('#stage'), r = c.getBoundingClientRect(); let best = null, near = 46; for (const f of stage.figures.values()) for (const y of [0.2, -0.3, -0.75]) { const p = stage.head(f.id); if (!p) continue; p.y += y * 0.9; const q = stage.screen(p); if (!q) continue; const d = Math.hypot(q[0] * r.width - (e.clientX - r.left), q[1] * r.height - (e.clientY - r.top)); if (d < near) { near = d; best = f.id; } } if (!best || best === 'conductor') return; e.stopPropagation(); if (S.protocol === 'conduct' && S.mode === 'jam') { aim = aim === best ? null : best; say(aim ? `Signs go to ${best === 'you' ? 'you' : ALL[best].name}` : 'Signs go to everybody'); } else if (show.playing) { show.band.signal('solo', best); bubble(best, '…'); say(best === 'you' ? 'You ask for a solo' : `You look at ${ALL[best].name}`); } }, true);
 
 // ---------------------------------------------------------------- where to watch from
-function watch(v) { S.view = v; save(); for (const b of document.querySelectorAll('#views2 button')) b.setAttribute('aria-pressed', b.dataset.v === v); if (v === 'auto') { camera.follow = true; if (state && show.playing) camera.bar({ ...state, event: null }); else { camera.go('front'); camera.follow = true; } } else if (v) camera.go(v); } for (const b of document.querySelectorAll('#views2 button')) b.onclick = () => watch(b.dataset.v); { const c = $('#stage'); let from = null; const mine = () => { if (camera.on || S.view) { camera.follow = false; watch(null); } }; c.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; }); c.addEventListener('pointermove', (e) => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 6) { from = null; mine(); } }); addEventListener('pointerup', () => { from = null; }); c.addEventListener('wheel', mine, { passive: true }); $('#views')?.addEventListener('click', mine); addEventListener('keydown', (e) => { if (/^(w|arrowup|arrowdown|arrowleft|arrowright)$/i.test(e.key) && !sitting && !/INPUT|SELECT/.test(e.target.tagName)) mine(); }); }
+function watch(v) {
+  const eyes=sitting&&v==='eyes';
+  camera.firstPerson(eyes);
+  document.body.classList.toggle('performer',eyes);
+  if(!eyes){S.view=v;save();} for (const b of document.querySelectorAll('#views2 button')) b.setAttribute('aria-pressed', b.dataset.v === v); if (v === 'auto') { camera.follow = true; if (state && show.playing) camera.bar({ ...state, event: null }); else { camera.go('front'); camera.follow = true; } } else if (v&&!eyes) camera.go(v); } for (const b of document.querySelectorAll('#views2 button')) b.onclick = () => watch(b.dataset.v); { const c = $('#stage'); let from = null; const mine = () => { if (camera.eyes || camera.on || S.view) { camera.follow = false; watch(null); } }; c.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; }); c.addEventListener('pointermove', (e) => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 6) { from = null; mine(); } }); addEventListener('pointerup', () => { from = null; }); c.addEventListener('wheel', mine, { passive: true }); $('#views')?.addEventListener('click', mine); addEventListener('keydown', (e) => { if (/^(w|arrowup|arrowdown|arrowleft|arrowright)$/i.test(e.key) && !sitting && !/INPUT|SELECT/.test(e.target.tagName)) mine(); }); }
 
 // ---------------------------------------------------------------- you
-const held = new Map(); const you = new You({ active: () => sitting, typing: () => S.typing, on: (m, v) => { sound.live('you', m, v, true); const n = show.playing ? show.heard(m, v) : null, l = show.notes.get('you') || (show.notes.set('you', []), show.notes.get('you')), x = { t: show.now(), d: 9, m, v }; l.push(x); held.set(m, { n, x, t: performance.now() }); you.refresh(); if (n) onNote({ who: 'you', m, v, d: 0.4 }, sound.ctx.currentTime); }, off: (m) => { sound.live('you', m, 0, false); const h = held.get(m); if (!h) return; held.delete(m); you.refresh(); const s = (performance.now() - h.t) / 1000; h.x.d = s; if (h.n) h.n.d = Math.max(0.1, s * (show.bpm || 100) / 60); } });
+const held = new Map(); const you = new You({ active: () => sitting&&!$('#gallery').open, typing: () => S.typing, on: (m, v) => { sound.live('you', m, v, true); const n = show.playing ? show.heard(m, v) : null, l = show.notes.get('you') || (show.notes.set('you', []), show.notes.get('you')), x = { t: show.now(), d: 9, m, v }; l.push(x); held.set(m, { n, x, t: performance.now() }); you.refresh(); if (n) onNote({ who: 'you', m, v, d: 0.4 }, sound.ctx.currentTime); }, off: (m) => { sound.live('you', m, 0, false); const h = held.get(m); if (!h) return; held.delete(m); you.refresh(); const s = (performance.now() - h.t) / 1000; h.x.d = s; if (h.n) h.n.d = Math.max(0.1, s * (show.bpm || 100) / 60); } });
 you.keyboard($('#ivories'),held);
 $('#mine').innerHTML = instruments(S.mine); $('#mine').onchange = (e) => { S.mine = e.target.value; save(); if (sitting) { seat(); if (show.band) show.band.you = { id: 'you', T: { lead: 0.7 }, roles: ['lead'], info: INSTRUMENTS[S.mine] }; } }; $('#sit').onchange = async (e) => { sitting = e.target.checked; if (sitting) await audio(); else for(const m of held.keys())you.off(m); seat(); you.refresh();
+  $('#eyes').hidden=$('#followPart').hidden=!sitting;
+  watch(sitting?'eyes':S.view||'auto');
   if(!$('#midinote').dataset.midi)$('#midinote').textContent=sitting?'Tap a key or play along on your keyboard.':'Turn on Play with the band, then tap the keys or type to join in.';
   if (show.band && !(show.band instanceof Reading)) show.band.you = sitting ? { id: 'you', T: { lead: 0.7 }, roles: ['lead'], info: INSTRUMENTS[S.mine] } : null; e.target.blur(); }; $('#typing').checked = S.typing; $('#typing').onchange = (e) => { S.typing = e.target.checked; save(); e.target.blur(); }; $('#midi').onclick = async () => { $('#midinote').dataset.midi='1'; try { const n = await you.midi(); $('#midinote').textContent = n ? `${n} MIDI ${n > 1 ? 'inputs' : 'input'} connected.` : 'No MIDI keyboard found. It will be picked up when you plug it in.'; } catch (e) { $('#midinote').textContent = e.message; } };
 for (const k of ['names', 'talk']) { $('#' + k).checked = S[k]; $('#' + k).onchange = (e) => { S[k] = e.target.checked; save(); if (!S.talk) { $('#what').textContent = $('#why').textContent = ''; feed.replaceChildren(); } }; }
@@ -242,7 +273,7 @@ for (const k of ['names', 'talk']) { $('#' + k).checked = S[k]; $('#' + k).oncha
 // ---------------------------------------------------------------- pictures and lights
 async function visuals() { try { const [{ Art }, { Director }] = await Promise.all([import('./art/art.js'), import('./art/director.js')]); art = new Art({ THREE: H.THREE, R: H.R, scene: H.scene, venues }); await art.ready; director = new Director({ venues, art }); const L = art.list(), cats = [...new Set(L.map((x) => x.category))]; $('#art').innerHTML = '<option value="">None</option>' + cats.map((c) => `<optgroup label="${esc(c)}">${L.filter((x) => x.category === c).map((x) => `<option value="${x.id}">${esc(x.title)}</option>`).join('')}</optgroup>`).join(''); $('#art').onchange = (e) => paint(e.target.value); paint(S.art); light(S.lights); } catch (e) { console.error(e); $('#artnote').textContent = 'Pictures are not available here. Try reloading this page.'; } }
 function paint(id) { S.art = id || ''; save(); $('#art').value = S.art; const x = art.list().find((y) => y.id === S.art); $('#artnote').textContent = x?.blurb || (S.art === 'auto' ? 'It begins with the music itself and changes with the parts of the piece.' : ''); if (director) director.pictures = S.art === 'auto' ? 'auto' : 'keep'; Promise.resolve(art.show(S.art === 'auto' ? 'roll' : S.art || null)).catch((e) => { console.error(e); $('#artnote').textContent = 'That picture did not load.'; }); } function light(m) { S.lights = m; save(); if (director) director.mode = { auto: 'auto', notes: 'follow the notes', hand: 'by hand' }[m]; for (const b of document.querySelectorAll('#lighting button')) { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', b.dataset.l === m); } } for (const b of document.querySelectorAll('#lighting button')) b.onclick = () => light(b.dataset.l);
-let lastArt = 0; const paintLoop = (ms) => { requestAnimationFrame(paintLoop); const dt = Math.min(0.1, (ms - lastArt) / 1000 || 0.016); lastArt = ms; if (document.hidden) return; try { const b = show.bar(), E = show.energy(); art?.update(dt, { beat: show.beat(), bpm: b?.bpm || 90, energy: E, loud: art.roll?.music?.loud, kick: R.kick(), playing: show.playing, state }); director?.update(dt); camera.update(dt); } catch (e) { fail(e); } };
+let lastArt = 0; const paintLoop = (ms) => { requestAnimationFrame(paintLoop); const dt = Math.min(0.1, (ms - lastArt) / 1000 || 0.016); lastArt = ms; if (document.hidden) return; try { const b = show.bar(), E = show.energy(); art?.update(dt, { beat: show.beat(), bpm: b?.bpm || 90, energy: E, loud: art.roll?.music?.loud, kick: R.kick(), playing: show.playing, state }); director?.update(dt); camera.update(dt); partGuide.update(sitting); } catch (e) { fail(e); } };
 
 // ---------------------------------------------------------------- tabs, and in we go
 function tabTo(t) { S.tab = t; save(); for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.t === t); for (const d of document.querySelectorAll('.tab')) d.classList.toggle('on', d.dataset.t === t); if (t === 'music' && S.mode === 'score') { shelf(); drawPiece(); } } for (const b of document.querySelectorAll('#tabs button')) b.onclick = () => tabTo(b.dataset.t);
@@ -257,13 +288,46 @@ for (const {id,name,short} of studios) {
     try{
       if(stage.world.v.id!==id)await venues.open(id);
       if(stage.world.v.id!==id)return;
-      queued=null;hire(bandOf(id));watch('auto');
+      queued=null;hire(bandOf(id));watch(sitting?'eyes':'auto');
     }finally{for(const card of sessions.children)card.disabled=false;}
   };
   sessions.append(b);
 }
+function enterStudio(){
+  homeScreen(false);
+  history.replaceState(null,'','#'+stage.world.v.id);
+  if(document.body.classList.contains('folded'))$('#fold').click();
+  $('#side').scrollTop=0;
+}
+const refreshRooms=gallery(async id=>{
+  if(stage.world.v.id!==id)await venues.open(id);
+  enterStudio(); tabTo('room');
+  watch(sitting?'eyes':'auto');
+},()=>stage.world.v);
+refreshRooms();
+$('#backHome').onclick=()=>{
+  if(show.playing)stop();
+  if(sitting)$('#sit').click();
+  homeScreen(true);
+  camera.go('front');
+};
+$('#resume').onclick=()=>{enterStudio();watch(S.view||'auto');};
+$('#launch').onclick=async()=>{
+  $('#launch').disabled=true;
+  try{
+    const ready=audio();
+    await Promise.all([ready,stage.world.v.id!=='atrium'?venues.open('atrium'):null]);
+    queued=null;
+    S.names=S.talk=true;
+    $('#names').checked=$('#talk').checked=true;
+    hire(bandOf('atrium'));
+    tabTo('band');enterStudio();watch('auto');
+    await start();
+  }catch(e){console.error(e);enterStudio();say('Press Play to start the session');}
+  finally{$('#launch').disabled=false;}
+};
 highlightRoom();
-venues.on('venue', () => { highlightRoom(); stage.enter(); seat(); if (S.view) watch(S.view); }); stage.enter();
+venues.on('venue', () => { highlightRoom(); stage.enter(); seat(); refreshRooms(); if(camera.eyes||S.view)watch(camera.eyes?'eyes':S.view); }); stage.enter();
 if(S.mode==='concert'&&!SETS[S.band])S.mode='jam';
 tabTo(linked?'music':S.tab);
 if(linked){
@@ -272,3 +336,7 @@ if(linked){
 } else if(S.mode==='original'&&!S.cast?.length){tabTo('music');choose(selected);}
 else if (S.cast?.length && S.cast.every(([id]) => ALL[id])) call(S.cast, { keep: true }); else hire(bandOf(stage.world.v.id) || bandOf(S.band) || BANDS[0]); drawMusic(); if (S.mode === 'score') shelf(); visuals(); requestAnimationFrame(paintLoop); watch(S.view === undefined ? 'auto' : S.view);
 window.world = { S, app, camera, show, stage, sound, get art() { return art; }, get director() { return director; }, get band() { return show.band; }, get cast() { return cast; }, start, stop, call, hire, play, openPiece, say, seat, get score() { return score; } }; document.body.classList.add('ready');
+
+if(landing){homeScreen(true);camera.go('front');}
+
+for(const b of home.querySelectorAll('button'))b.disabled=false;

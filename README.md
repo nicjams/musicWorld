@@ -1,6 +1,6 @@
 # Music World
 
-[Open Music World](https://nicjams.github.io/musicWorld/) and press **Play**. Choose a session under Band, click a player for a solo, or use You to sit in on computer keys or MIDI. Use Room to take the same band to another stage. The Music tab offers 19 improvisation protocols and a public-domain score shelf. Dropped files are parsed in the browser.
+[Open Music World](https://nicjams.github.io/musicWorld/) and press **Play Glass Garden** for the featured live set. Choose a session under Band, click a player for a solo, or use You to sit in on computer keys or MIDI. Use Room to take the same band to another stage. The Music tab offers 19 improvisation protocols and a public-domain score shelf. Dropped files are parsed in the browser.
 
 | Session | Ensemble | Space |
 | --- | --- | --- |
@@ -10,6 +10,12 @@
 | [Alder Hall](https://nicjams.github.io/musicWorld/#scoring) | Chamber | High ceilings, wood reflectors and stereo microphones |
 
 The spaces are original interpretations. All performers are fictional. The improvisation engine plans a bar at a time using each player's traits, harmony and recent notes.
+
+## Playing along
+
+Choose **Room → Browse** for 44 venue previews sorted into five groups. The current band travels with you. **Room → Detail** offers adaptive rendering or a higher fixed resolution within the pixel budget. Direct room and song links bypass the homepage.
+
+Enable **You → Play with the band** to look toward the others over your instrument. Use **Follow the music** to return to spectator cameras, or **My instrument** to return to your seat. Choose a musician or the current lead under **Follow**. The guide displays a bar at a time with a moving cursor. Staff notation approximates durations from live events. Piano roll, note names and chords offer alternate views. The player you follow remains audible.
 
 ## Live sets
 
