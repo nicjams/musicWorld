@@ -127,8 +127,6 @@
 #home h1 em {color:#f7cc94}
 #home p {max-width:33ch;line-height:1.6;color:#ebeadc;margin-bottom:26px}
 #home button {display:block;width:100%;padding:13px 12px;border-radius:10px;border:1px solid #f8efd555;background:#18342b;font-weight:600;margin-top:10px}
-#home #launch {background:#ffa46a;color:#211c18;border-color:transparent}
-#home #resume {border:0;background:none;font-weight:400;font-size:14px}
 #home button:hover {filter:brightness(1.15);text-decoration:underline}
 #home button:disabled {opacity:.6}
 #backHome,#dismiss {margin-left:auto;background:#ffffff0a;border:1px solid #ffffff24;border-radius:50%;display:grid;place-items:center;width:36px;height:36px;flex:none}
@@ -185,14 +183,9 @@
 #home {gap:16px;padding:clamp(20px,3.4vw,60px)}
 #home [hidden],.working #side .go,.working #tabs,.working .tab,.working #views2,.working #now,.working #signs,.working #fold {display:none!important}
 #home h1 {font-size:clamp(38px,4.1vw,68px);line-height:1;margin:12px 0 22px;letter-spacing:-.05em}
-#doors button {display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:14px;text-align:left;font-size:16px;padding:14px 16px}
-#doors button svg {fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
-#doors i {font:18px Georgia}
 #home button small {display:block;margin-top:4px;font-size:12px;font-weight:400;opacity:.82}
 #home button:hover {text-decoration:none;border-color:#ffc48a}
-#extras {display:flex;gap:10px}
 #home #extras button,#home [data-back] {margin:0;background:transparent;border:0;padding:8px 0;font-size:14px;text-align:left;color:#f7cc94}
-#home #resume {text-align:right}
 #home #homeMessage:empty {display:none}
 #setup label {display:block;margin:18px 0;font-size:14px}
 #setup select {display:block;width:100%;background:#14271f;color:#fff1dc;border:1px solid #ffffff45;border-radius:8px;padding:10px;font-size:16px;margin-top:6px}
@@ -201,8 +194,61 @@
 @media(max-width:760px),(max-height:640px){
   #home {gap:8px;padding:14px 20px}
   #home h1 {margin:6px 0 10px;font-size:34px}
-  #doors button {padding:9px 12px;margin-top:5px;grid-template-columns:22px 1fr auto}
-  #home #doors small {display:none}
+}
+/* The menu covers the room. Opening a setup restores the live preview. */
+#home:has(#doors:not([hidden])) {
+  --gap:clamp(8px,2dvh,22px);
+  position:absolute;inset:0;z-index:5;width:100%;height:100dvh;max-height:none;
+  padding:clamp(10px,3dvh,36px) max(4vw, (100vw - 1260px)/2);
+  display:grid;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr);
+  gap:var(--gap);align-items:center;overflow:visible
+}
+#extras {display:flex;gap:clamp(14px,2.2vw,38px);grid-area:1/2}
+#home #extras button {width:auto;text-align:center;font-weight:600}
+#doors {
+  grid-area:2/1/3/-1;align-self:stretch;min-height:0;display:grid;gap:var(--gap);
+  grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))
+}
+#walkthrough {--cover:#86cdb3}
+#launch {--cover:#ed735b}
+#learn {--cover:#efba65}
+#perform {--cover:#ee926c}
+#record {--cover:#afa1d2}
+#home #doors button {
+  grid-column:span 2;display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;
+  margin:0;padding:0;overflow:hidden;background:#102720;color:#fff6dd;text-align:left;
+  border:1px solid #f9eed33d;border-radius:clamp(10px,1.3vw,20px);box-shadow:0 5px 16px #061c162e
+}
+#home #doors button:nth-child(-n+2){grid-column:span 3}
+#doors span {
+  display:flex;align-items:center;justify-content:space-between;gap:5px;
+  padding:clamp(7px,1.6dvh,18px) clamp(10px,1.5vw,26px);
+  font:600 clamp(16px,1.75vw,28px)/1.2 system-ui,sans-serif;letter-spacing:-.03em
+}
+#doors span:after {content:"↗";color:var(--cover);font-weight:400}
+#doors img {display:block;width:100%;height:100%;min-height:0;object-fit:contain;background:var(--cover);padding:clamp(2px,1dvh,12px)}
+#home #doors button:is(:hover,:focus-visible) {border-color:var(--cover);filter:brightness(1.08);text-decoration:none;background:#213d34}
+#home #doors button:focus-visible {outline:3px solid #ffefbd;outline-offset:2px}
+#home:has(#doors:not([hidden])) #homeMessage {position:absolute;bottom:1%;justify-self:center;background:#152b25;padding:8px 18px;border-radius:10px;margin:0}
+@media(max-width:760px) and (orientation:portrait){
+  #home:has(#doors:not([hidden])) {grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:1fr;gap:clamp(6px,1.3dvh,12px);padding:1.6dvh 3vw 1dvh}
+  #home .homebrand {justify-content:center}
+  #extras {grid-area:3/1;justify-content:space-around}
+  #doors {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:inherit}
+  #home #doors button:nth-child(n){grid-column:span 1}
+  #home #doors button:first-child {grid-column:span 2}
+  #doors span {font-size:clamp(13px,3.65vw,20px);padding:1.1dvh 4%;justify-content:center;letter-spacing:-.035em}
+  #doors span:after {display:none}
+}
+@media(orientation:landscape) and (max-width:900px){
+  #doors span {font-size:clamp(12px,1.95vw,17px);padding:6px}
+  #doors span:after {display:none}
+}
+@media(max-height:460px){
+  #home:has(#doors:not([hidden])) {padding:6px 2vw}
+  #home .homebrand {font-size:17px;gap:6px}
+  #home .homebrand svg {width:26px;height:26px}
+  #home #extras button {font-size:12px;padding:4px 0}
 }
 @media(min-width:761px){.working #side {width:clamp(390px,36vw,490px)}}
 .working #side header {position:static}

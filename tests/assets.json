@@ -103,5 +103,10 @@
   "venues/previews/sphere.webp": "40e73c1c641a2b0b2f028cb72f3bd1f83bc16d42f1f201b240c8dac898133a25",
   "venues/previews/taube.webp": "93010febd2b819ee59d4083606d2d0b002a30998464876b5fbf6319f99671d48",
   "venues/previews/vanderhoef.webp": "d0c855a2073f4fd822bb78d01b93818f69478c11767bdd8c0c0725bed9f2d7d3",
-  "venues/previews/wrigley.webp": "e2690c4cfa80dd7af996da9ac140aa5f7cfe8afa1a8e144939ab3496a0fe2fc1"
+  "venues/previews/wrigley.webp": "e2690c4cfa80dd7af996da9ac140aa5f7cfe8afa1a8e144939ab3496a0fe2fc1",
+  "cards/learn.svg": "a927cfef480145e3b44a4c44408c3a1ec6bb5157bb00f2d976b10e2b74a9c1b6",
+  "cards/perform.svg": "84fa3516a409cc45a2cf0fea4b4fa885313ec3c2e7e630eb5a12193f792fb07c",
+  "cards/record.svg": "ff0477629ed0da864969e1347e0c7b1d53bae34e490f8df9bd8ed5a6f7e1bac0",
+  "cards/tour.svg": "b8945884e8556e316a588f7f93c388ef58409083cf5bd37c4dc66084eaec1340",
+  "cards/watch.svg": "1eca645cd2bf3215c082f846a69f90049adc9214f122d8a6dbc7878a2266ae52"
 }
