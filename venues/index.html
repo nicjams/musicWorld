@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Venues</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4 4 28h24z' fill='%232f6fde'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
+</head>
+<body class="loading">
+<main>
+  <canvas id="stage" tabindex="0" aria-label="3D view of the venue. Drag to look, W A S D to walk, Space to jump, click a seat to sit in it."></canvas>
+  <div id="loading" role="status"><p>Opening the doors<br><b></b></p></div>
+  <div id="joy" aria-hidden="true"><i></i></div>
+  <button id="fold" type="button" aria-expanded="true" aria-label="Hide the panel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</main>
+<aside aria-label="Venue and show controls">
+  <header>
+    <div class="row"><h1 id="name"></h1><span class="hop"><button id="prev" type="button" aria-label="Previous venue">‹</button><button id="next" type="button" aria-label="Next venue">›</button></span></div>
+    <p id="place"></p>
+    <button id="play" type="button" class="main" aria-pressed="false"><span>Play the band</span></button>
+  </header>
+  <section><h2>Stand here</h2><div id="views"></div><p class="hint" id="help">Drag to look, click a seat to take it, W A S D to walk, Space to jump, F to fly, scroll to zoom.</p></section>
+  <section><h2>The show</h2>
+    <label class="r"><span id="daylabel">House lights</span><input id="day" type="range" min="0" max="1" step="0.01"></label>
+    <label class="r"><span>Crowd</span><input id="crowd" type="range" min="0" max="1" step="0.01" value="0"></label>
+    <div id="rig"><label class="r"><span>Haze</span><input id="haze" type="range" min="0" max="1" step="0.01"></label>
+    <label class="r"><span>Lights</span><select id="look"></select></label>
+    <div class="desk"><button id="flash" type="button">Flash</button><button id="strobe" type="button">Strobe</button><button id="black" type="button" aria-pressed="false">Blackout</button></div>
+    <label class="tick"><input id="notes" type="checkbox"> Notes fire the lights</label>
+    <details><summary>Scene pads</summary><div id="pads"></div></details></div>
+    <label class="r" id="screens"><span>Screen</span><select id="visual"></select></label>
+    <div class="r"><span>Colours</span><div id="pal"></div></div>
+    <label class="r"><span>Music</span><select id="style"></select></label>
+    <label class="r"><span>Volume</span><input id="vol" type="range" min="0" max="1" step="0.01"></label>
+  </section>
+  <section><h2>About this room</h2><p id="blurb"></p><dl id="facts"></dl><p class="hint" id="seats"></p></section>
+  <section class="venues"><h2>All venues</h2><nav id="list" aria-label="Venues"></nav></section>
+  <footer><button id="tour" type="button" aria-pressed="false">Tour them all</button><button id="theme" type="button"></button></footer>
+</aside>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

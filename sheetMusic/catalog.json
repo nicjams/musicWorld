@@ -1,0 +1,599 @@
+[
+  {
+    "title": "Concerto in C for Flute and Harp",
+    "composer": "W. A. Mozart (1756-1791)",
+    "instruments": [
+      "bass",
+      "flute",
+      "oboe",
+      "viola",
+      "violin"
+    ],
+    "play": "play/mozart-directorscore.mid",
+    "source": "Mutopia Mutopia-2008/06/01-1026",
+    "license": "CC0-1.0",
+    "seconds": 577,
+    "notes": 1770,
+    "parts": [
+      "upper",
+      "Oboi",
+      "Corni in Do",
+      "Flauto Solo",
+      "lower",
+      "Violino I",
+      "Violino I I",
+      "Viola",
+      "Violoncello",
+      "Contrabasso"
+    ],
+    "edition": "Breitkopf & H\u00e4rtel (from complete works edition 1877-1883)"
+  },
+  {
+    "title": "Schafe K\u00f6nnen Sicher Weiden (Sheep Will Safely Graze)",
+    "composer": "J. S. Bach",
+    "instruments": [
+      "flute"
+    ],
+    "play": "play/bach-sheep.mid",
+    "source": "Mutopia Mutopia-2011/10/25-1794",
+    "license": "CC0-1.0",
+    "seconds": 100,
+    "notes": 320,
+    "parts": [
+      "Flute 1",
+      "Flute 2",
+      "Continuo",
+      "Pales Vocal"
+    ],
+    "edition": "Breitkopf & H\u00e4rtel, 1881"
+  },
+  {
+    "title": "13. A Prelude for the Violin",
+    "composer": "T. Baltzar",
+    "instruments": [
+      "violin"
+    ],
+    "play": "play/baltzar-division-violin-13.mid",
+    "source": "Mutopia Mutopia-2009/02/22-95",
+    "license": "CC0-1.0",
+    "seconds": 94,
+    "notes": 455,
+    "parts": [
+      "Violin"
+    ],
+    "edition": "Facsimile from 1685 edition of Playford's Division Violin, Bodleian Library"
+  },
+  {
+    "title": "19. A Division upon a Ground",
+    "composer": "J. Banister",
+    "instruments": [
+      "violin"
+    ],
+    "play": "play/banister-division-violin-19.mid",
+    "source": "Mutopia Mutopia-2009/02/22-94",
+    "license": "CC0-1.0",
+    "seconds": 497,
+    "notes": 1380,
+    "parts": [
+      "Violin"
+    ],
+    "edition": "Facsimile from 1685 edition of Playford's Division Violin, Bodleian Library"
+  },
+  {
+    "title": "Concerto for Violin and Orchestra in D Major (1st Movement)",
+    "composer": "Ludwig van Beethoven",
+    "instruments": [
+      "clarinet",
+      "flute",
+      "oboe",
+      "trumpet",
+      "viola",
+      "violin"
+    ],
+    "play": "play/beethoven-violin-concerto-1.mid",
+    "source": "Mutopia Mutopia-2007/06/19-990",
+    "license": "CC0-1.0",
+    "seconds": 1263,
+    "notes": 4156,
+    "parts": [
+      "Timpani in D.A.",
+      "Oboi.",
+      "Clarinetti in A.",
+      "Fagotti.",
+      "Violino I.",
+      "Violino II.",
+      "Viola.",
+      "Violoncello.",
+      "Basso.",
+      "Corni in D.",
+      "Flauto.",
+      "Trombe in D.",
+      "Violino principale."
+    ],
+    "edition": "Breitkopf and Hartel (1862-1865)"
+  },
+  {
+    "title": "Concerto for Violin and Orchestra in D Major (2nd Movement)",
+    "composer": "Ludwig van Beethoven",
+    "instruments": [
+      "clarinet",
+      "viola",
+      "violin"
+    ],
+    "play": "play/beethoven-violin-concerto-2.mid",
+    "source": "Mutopia Mutopia-2007/08/11-1021",
+    "license": "CC0-1.0",
+    "seconds": 515,
+    "notes": 862,
+    "parts": [
+      "Violino I.",
+      "Violino II.",
+      "Viola.",
+      "Violoncello.",
+      "Basso.",
+      "Corni in G.",
+      "Violino principale.",
+      "Clarinetti in C.",
+      "Fagotti."
+    ],
+    "edition": "Breitkopf and Hartel (1862-1865)"
+  },
+  {
+    "title": "Concerto for Violin and Orchestra in D Major (3rd Movement)",
+    "composer": "Ludwig van Beethoven",
+    "instruments": [
+      "clarinet",
+      "flute",
+      "oboe",
+      "trumpet",
+      "viola",
+      "violin"
+    ],
+    "play": "play/beethoven-violin-concerto-3.mid",
+    "source": "Mutopia Mutopia-2007/11/25-1165",
+    "license": "CC0-1.0",
+    "seconds": 506,
+    "notes": 2251,
+    "parts": [
+      "Violino principale.",
+      "Violoncello.",
+      "Corni in D.",
+      "Violino I.",
+      "Violino II.",
+      "Viola.",
+      "Oboi.",
+      "Basso.",
+      "Clarinetti in A.",
+      "Fagotti.",
+      "Trombe in D.",
+      "Timpani in D.A.",
+      "Flauto."
+    ],
+    "edition": "Breitkopf and Hartel (1862-1865)"
+  },
+  {
+    "title": "Piano Trio Opus 11 (1st Movement)",
+    "composer": "Ludwig van Beethoven",
+    "instruments": [
+      "clarinet"
+    ],
+    "play": "play/beethoven-trio-op11-1.mid",
+    "source": "Mutopia Mutopia-2007/12/29-1197",
+    "license": "CC0-1.0",
+    "seconds": 589,
+    "notes": 2888,
+    "parts": [
+      "Clarinetto in B.",
+      "Violoncello",
+      "PIANO",
+      "Piano"
+    ],
+    "edition": "Breitkopf and Hartel (1862-1865)"
+  },
+  {
+    "title": "Piano Trio Opus 11 (3rd Movement)",
+    "composer": "Ludwig van Beethoven",
+    "instruments": [
+      "clarinet"
+    ],
+    "play": "play/beethoven-trio-op11-3.mid",
+    "source": "Mutopia Mutopia-2007/12/29-1198",
+    "license": "CC0-1.0",
+    "seconds": 357,
+    "notes": 2313,
+    "parts": [
+      "PIANO",
+      "Violoncello",
+      "Piano",
+      "Clarinetto"
+    ],
+    "edition": "Breitkopf and Hartel (1862-1865)"
+  },
+  {
+    "title": "Quartet No. 4 in C Minor: 1. Allegro ma non tanto",
+    "composer": "Ludwig van Beethoven",
+    "instruments": [
+      "viola",
+      "violin"
+    ],
+    "play": "play/beethoven-quartetopus18-no4-1.mid",
+    "source": "Mutopia Mutopia-2006/07/30-790",
+    "license": "CC0-1.0",
+    "seconds": 515,
+    "notes": 1778,
+    "parts": [
+      "one",
+      "two",
+      "three",
+      "four"
+    ],
+    "edition": "Breitkopf and Hartel (1862-1865)"
+  },
+  {
+    "title": "Quartet No. 4 in C Minor: 2. Andante scherzoso quasi allegretto",
+    "composer": "Ludwig van Beethoven",
+    "instruments": [
+      "viola",
+      "violin"
+    ],
+    "play": "play/beethoven-quartetopus18-no4-2.mid",
+    "source": "Mutopia Mutopia-2006/07/30-791",
+    "license": "CC0-1.0",
+    "seconds": 396,
+    "notes": 1273,
+    "parts": [
+      "two",
+      "three",
+      "one",
+      "four"
+    ],
+    "edition": "Breitkopf and Hartel (1862-1865)"
+  },
+  {
+    "title": "Quartet No. 4 in C Minor: 3. Menuetto. Allegretto",
+    "composer": "Ludwig van Beethoven",
+    "instruments": [
+      "viola",
+      "violin"
+    ],
+    "play": "play/beethoven-quartetopus18-no4-3.mid",
+    "source": "Mutopia Mutopia-2006/07/30-792",
+    "license": "CC0-1.0",
+    "seconds": 157,
+    "notes": 667,
+    "parts": [
+      "one",
+      "two",
+      "three",
+      "four"
+    ],
+    "edition": "Breitkopf and Hartel (1862-1865)"
+  },
+  {
+    "title": "Quartet No. 4 in C Minor: 4. Allegro - Prestissimo",
+    "composer": "Ludwig van Beethoven",
+    "instruments": [
+      "viola",
+      "violin"
+    ],
+    "play": "play/beethoven-quartetopus18-no4-4.mid",
+    "source": "Mutopia Mutopia-2006/07/30-793",
+    "license": "CC0-1.0",
+    "seconds": 237,
+    "notes": 1230,
+    "parts": [
+      "one",
+      "two",
+      "three",
+      "four"
+    ],
+    "edition": "Breitkopf and Hartel (1862-1865)"
+  },
+  {
+    "title": "Romanze",
+    "composer": "Ludwig van Beethoven",
+    "instruments": [
+      "flute",
+      "oboe",
+      "viola",
+      "violin"
+    ],
+    "play": "play/beethoven-romanze-opus50.mid",
+    "source": "Mutopia Mutopia-2007/01/23-911",
+    "license": "CC0-1.0",
+    "seconds": 513,
+    "notes": 908,
+    "parts": [
+      "Violino principale.",
+      "Violino I.",
+      "Violino II.",
+      "Viola.",
+      "Violoncello e Basso.",
+      "Fagotti.",
+      "Flauto.",
+      "Oboi.",
+      "Corni in F."
+    ],
+    "edition": "Breitkopf and Hartel (1862-1865)"
+  },
+  {
+    "title": "Violin Sonata No. 9 in A Minor, 1st Movement: Adagio sostenuto - Presto - Adagio",
+    "composer": "Ludwig van Beethoven",
+    "instruments": [
+      "violin"
+    ],
+    "play": "play/beethoven-violinsonata-no9-1.mid",
+    "source": "Mutopia Mutopia-2007/02/05-922",
+    "license": "CC0-1.0",
+    "seconds": 748,
+    "notes": 4234,
+    "parts": [
+      "VIOLIN",
+      "Piano 1",
+      "Piano 2"
+    ],
+    "edition": "Breitkopf and Hartel (1862-1865)"
+  },
+  {
+    "title": "Oboe Sonata No. 2 in F (Rondeau): Rondeau",
+    "composer": "Fran\u00e7ois Devienne",
+    "instruments": [
+      "oboe"
+    ],
+    "play": "play/devienne.mid",
+    "source": "Mutopia Mutopia-2014/11/20-1991",
+    "license": "CC0-1.0",
+    "seconds": 178,
+    "notes": 904,
+    "parts": [
+      "Oboe",
+      "Bassoon"
+    ],
+    "edition": "Sieber, 1798"
+  },
+  {
+    "title": "Oboe Sonata No. 5 in D minor: Allegro con gusto",
+    "composer": "Fran\u00e7ois Devienne",
+    "instruments": [
+      "oboe"
+    ],
+    "play": "play/devienne-sonata5-1-allegro.mid",
+    "source": "Mutopia Mutopia-2018/06/17-2228",
+    "license": "CC0-1.0",
+    "seconds": 248,
+    "notes": 1101,
+    "parts": [
+      "Oboe",
+      "Bassoon"
+    ],
+    "edition": "Sieber, 1798"
+  },
+  {
+    "title": "Ave Maria: Meditation on the First Prelude in C by J. S. Bach",
+    "composer": "Charles Gounod",
+    "instruments": [
+      "violin"
+    ],
+    "play": "play/gounod-avemaria-pianoviolin.mid",
+    "source": "Mutopia Mutopia-2017/01/25-2167",
+    "license": "CC0-1.0",
+    "seconds": 266,
+    "notes": 871,
+    "parts": [
+      "down",
+      "up",
+      "Violon"
+    ],
+    "edition": "Heugel, 1856"
+  },
+  {
+    "title": "Tenth Regiment March",
+    "composer": "R. B. Hall",
+    "instruments": [
+      "clarinet",
+      "flute",
+      "oboe",
+      "sax",
+      "trombone",
+      "trumpet",
+      "tuba"
+    ],
+    "play": "play/hall-tenthregimentmarch.mid",
+    "source": "Mutopia Mutopia-2016/12/31-2157",
+    "license": "CC0-1.0",
+    "seconds": 196,
+    "notes": 724,
+    "parts": [
+      "Flute 1 (Picc)",
+      "Flute 2",
+      "Oboe",
+      "Bassoon",
+      "Eb Clarinet",
+      "Clarinet 1",
+      "Clarinet 2",
+      "Clarinet 3",
+      "Bass Clarinet",
+      "Alto Sax",
+      "Tenor Sax",
+      "Baritone Sax",
+      "Trumpet 1",
+      "Trumpet 2",
+      "Solo Cornet",
+      "Cornet 1",
+      "Cornet 2",
+      "Cornet 3",
+      "Horn 1",
+      "Horn 2",
+      "Horn 3",
+      "Horn 4",
+      "Trombone 1",
+      "Trombone 2",
+      "Trombone 3",
+      "Euphonium",
+      "Basses",
+      "Timpani",
+      "Bells"
+    ],
+    "edition": "Carl Fischer, 1895"
+  },
+  {
+    "title": "La R\u00e9jouissance des Feux d'Artifice Royaux (Royal Fireworks)",
+    "composer": "George Frideric Handel",
+    "instruments": [
+      "flugelhorn",
+      "trumpet"
+    ],
+    "play": "play/handel-larej.mid",
+    "source": "Mutopia Mutopia-2017/11/24-1864",
+    "license": "CC0-1.0",
+    "seconds": 48,
+    "notes": 286,
+    "parts": [
+      "Trpt Bb",
+      "Organ",
+      "Piano"
+    ],
+    "edition": "Leipzig: Deutsche H\u00e4ndelgesellschaft, 1886. Plate H.W. 47."
+  },
+  {
+    "title": "Concerto in C for Flute and Harp (viola)",
+    "composer": "Wolfgang Amadeus Mozart",
+    "instruments": [
+      "viola"
+    ],
+    "play": "play/mozart-viola.mid",
+    "source": "Mutopia Mutopia-2008/06/01-1026",
+    "license": "CC0-1.0",
+    "seconds": 577,
+    "notes": 952,
+    "parts": [
+      "Viola"
+    ],
+    "edition": "Breitkopf & H\u00e4rtel (from complete works edition 1877-1883)"
+  },
+  {
+    "title": "Concerto in C for Flute and Harp (violin)",
+    "composer": "Wolfgang Amadeus Mozart",
+    "instruments": [
+      "violin"
+    ],
+    "play": "play/mozart-violinoi.mid",
+    "source": "Mutopia Mutopia-2008/06/01-1026",
+    "license": "CC0-1.0",
+    "seconds": 577,
+    "notes": 1334,
+    "parts": [
+      "Violino I"
+    ],
+    "edition": "Breitkopf & H\u00e4rtel (from complete works edition 1877-1883)"
+  },
+  {
+    "title": "Concerto in C for Flute and Harp (violin, 2)",
+    "composer": "Wolfgang Amadeus Mozart",
+    "instruments": [
+      "violin"
+    ],
+    "play": "play/mozart-violinoii.mid",
+    "source": "Mutopia Mutopia-2008/06/01-1026",
+    "license": "CC0-1.0",
+    "seconds": 577,
+    "notes": 1328,
+    "parts": [
+      "Violino I I"
+    ],
+    "edition": "Breitkopf & H\u00e4rtel (from complete works edition 1877-1883)"
+  },
+  {
+    "title": "Dies Irae",
+    "composer": "Wolfgang Amadeus Mozart",
+    "instruments": [
+      "trumpet",
+      "viola",
+      "violin"
+    ],
+    "play": "play/mozart-dies-irae.mid",
+    "source": "Mutopia Mutopia-2014/03/24-364",
+    "license": "CC0-1.0",
+    "seconds": 181,
+    "notes": 713,
+    "parts": [
+      "Timpani in D.A",
+      "Violino I",
+      "Violino II",
+      "Viola",
+      "Soprano",
+      "Alto",
+      "Tenore",
+      "Basso",
+      "Organo",
+      "Corni di Bassetto in F",
+      "Fagotti",
+      "Trombe in D"
+    ],
+    "edition": "Breitkopf & Haertel, 1877"
+  },
+  {
+    "title": "Symphony No. 25 - KV183 (1st Movement)",
+    "composer": "Wolfgang Amadeus Mozart",
+    "instruments": [
+      "oboe",
+      "viola",
+      "violin"
+    ],
+    "play": "play/mozart-symphony25-1.mid",
+    "source": "Mutopia Mutopia-2008/04/16-1380",
+    "license": "CC0-1.0",
+    "seconds": 727,
+    "notes": 2170,
+    "parts": [
+      "Oboi.",
+      "Violino I.",
+      "Violino II.",
+      "Viola.",
+      "Violoncello e Basso.",
+      "Corni in B.",
+      "Corni in G."
+    ],
+    "edition": "Breitkopf and Hartel (1880)"
+  },
+  {
+    "title": "Symphony No. 25 - KV183 (2nd Movement)",
+    "composer": "Wolfgang Amadeus Mozart",
+    "instruments": [
+      "oboe",
+      "viola",
+      "violin"
+    ],
+    "play": "play/mozart-symphony25-2.mid",
+    "source": "Mutopia Mutopia-2008/04/16-1381",
+    "license": "CC0-1.0",
+    "seconds": 309,
+    "notes": 676,
+    "parts": [
+      "Violino I.",
+      "Violino II.",
+      "Viola.",
+      "Fagotti.",
+      "Violoncello e Basso.",
+      "Oboi.",
+      "Corni in Es."
+    ],
+    "edition": "Breitkopf and Hartel (1880)"
+  },
+  {
+    "title": "Concerto in C for Flute and Harp",
+    "composer": "Mozart W.A.",
+    "instruments": [
+      "bass"
+    ],
+    "play": "play/mozart-basso.mid",
+    "source": "Mutopia Mutopia-2008/06/01-1026",
+    "license": "CC0-1.0",
+    "seconds": 577,
+    "notes": 741,
+    "parts": [
+      "Contrabasso"
+    ],
+    "edition": "Breitkopf & H\u00e4rtel (from complete works edition 1877-1883)"
+  }
+]

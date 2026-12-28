@@ -1,0 +1,55 @@
+// Outdoors: skies, water, trees, rocks, ground.
+import * as THREE from 'three';
+import { NOISE } from './kit.js';
+import { rng } from './tex.js';
+
+/** Sky dome. kind: 'earth', 'aurora' or 'space'. uDay goes 0 night, 0.5 sunset, 1 day. */
+export function sky(k, { kind = 'earth', sun = [0.5, 0, -0.8], glow = '#ff9a5a', r = 900, stars = 1 } = {}) {
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uT: k.u.uT, uDay: k.u.uDay, uSun: { value: new THREE.Vector3(...sun).normalize() }, uKind: { value: { earth: 0, aurora: 1, space: 2 }[kind] }, uGlow: { value: new THREE.Color(glow) }, uStars: { value: stars } }, vertexShader: 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: `varying vec3 vD; uniform float uT,uDay,uKind,uStars; uniform vec3 uSun,uGlow; ${NOISE}
+    vec3 st(vec3 d,float s,float th){ vec3 a=abs(d); vec2 p=a.x>a.y&&a.x>a.z?d.yz/a.x:a.y>a.z?d.xz/a.y:d.xy/a.z; p=p*s+a.zx*3.; vec2 i=floor(p); float h=h21(i); vec2 o=vec2(h21(i+2.),h21(i+5.))*.7+.15; float b=step(th,h)*smoothstep(.13,.0,length(fract(p)-o)); return b*(.35+.65*fract(h*91.))*(.75+.25*sin(uT*2.+h*90.))*mix(vec3(.75,.85,1.),vec3(1.,.85,.65),fract(h*37.)); }
+    void main(){ vec3 d=normalize(vD); float y=d.y, el=mix(-.28,.75,uDay); vec3 s=normalize(vec3(uSun.x,el,uSun.z)); float mu=max(dot(d,s),0.), day=smoothstep(.3,.75,uDay), dusk=exp(-pow((uDay-.42)/.2,2.));
+      vec3 c=mix(vec3(.006,.009,.024),vec3(.17,.36,.75),day); c=mix(c,mix(vec3(.02,.025,.05),vec3(.6,.75,.92),day),exp(-max(y,0.)*5.)); c+=dusk*(uGlow*exp(-max(y,0.)*6.)*(.25+1.1*pow(max(dot(normalize(d.xz),normalize(s.xz)),0.),2.))+vec3(.18,.09,.26)*exp(-max(y,0.)*2.));
+      c+=day*vec3(1.,.93,.8)*(pow(mu,900.)*18.+pow(mu,12.)*.18)+dusk*uGlow*pow(mu,300.)*4.; float night=1.-smoothstep(.15,.5,uDay); if(uKind>1.5) night=1.;
+      if(uKind>1.5){ c=vec3(.002,.002,.006); float n=fbm(d.xy*2.2+d.z*1.7),m2=fbm(d.zy*4.+n*2.); float band=exp(-pow(dot(d,normalize(vec3(.4,.75,.35)))*2.6,2.)); c+=band*(vec3(.12,.09,.13)*n*n*1.1+vec3(.3,.15,.08)*pow(m2,3.)); c+=vec3(.025,.012,.06)*pow(n,3.)*1.6+vec3(0.,.04,.07)*pow(m2,4.)*1.2; }
+      c+=night*uStars*(st(d,60.,.86)*.9+st(d,130.,.9)*.6)*smoothstep(-.02,.15,uKind>1.5?1.:y);
+      if(uKind<1.5){ vec3 mo=normalize(vec3(-.45,.5,-.6)); float q=dot(d,mo); c+=night*(smoothstep(.99955,.9997,q)*vec3(1.2,1.15,1.)*(.7+.3*vn(d.xy*160.))+pow(max(q,0.),260.)*.12); vec2 cp=d.xz/(y+.12)*.9; float cl=smoothstep(.5,.85,fbm(cp+uT*.006))*smoothstep(.02,.25,y); c=mix(c,mix(vec3(.02,.022,.035),vec3(.95),day)+dusk*uGlow*.6,cl*.55*(1.-.4*night)); }
+      if(uKind>.5&&uKind<1.5){ vec3 a=vec3(0); for(int i=0;i<18;i++){ float f=float(i)/18., h=.55+f*.7; vec2 p=d.xz/max(y,.04)*h; float n=fbm(p*.55+vec2(uT*.03,uT*.012)); float w=smoothstep(.055,.0,abs(n-.5)); a+=w*mix(vec3(.05,1.,.45),vec3(.55,.12,.95),f)*exp(-f*2.2)*.16; } c+=a*night*smoothstep(.03,.3,y)*1.5; }
+      gl_FragColor=vec4(c,1.); }` });
+  const s = new THREE.Mesh(new THREE.SphereGeometry(r, 48, 32), m); s.renderOrder = -10; s.frustumCulled = false; k.tick((t, cam) => s.position.set(cam.x, 0, cam.z)); k.outdoor = kind; k.sun = sun; return k.put(s);
+}
+
+/** Water: moving ripples reflecting a sky colour and the show. */
+export function water(k, geo, { y = 0, deep = '#04141c', sheen = '#6f9fc0', glow = 0, amp = 1, scale = 1 } = {}) {
+  const m = new THREE.ShaderMaterial({ transparent: true, uniforms: { ...k.u, uDeep: { value: new THREE.Color(deep) }, uSheen: { value: new THREE.Color(sheen) }, uGlow: { value: glow }, uAmp: { value: amp }, uSc: { value: scale } }, vertexShader: 'varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: `varying vec3 vW; uniform float uT,uKick,uGlow,uAmp,uDay,uOn,uSc; uniform vec3 uDeep,uSheen,uA,uB,uC; ${NOISE} float H(vec2 q){ float t=uT*.5; return fbm(q*.55+vec2(t*.3,t*.17))+.5*fbm(q*1.7-vec2(t*.4,-t*.2)); } void main(){ vec2 p=vW.xz*uSc; float e=.07,t=uT*.5;
+      float h=H(p),hx=H(p+vec2(e,0)),hz=H(p+vec2(0,e)); vec3 n=normalize(vec3((h-hx)*uAmp*3.,1.,(h-hz)*uAmp*3.)), v=normalize(cameraPosition-vW); float f=.03+.97*pow(1.-clamp(dot(n,v),0.,1.),4.); vec3 r=reflect(-v,n); vec3 sk=uSheen*(.12+.9*uDay)*(.4+.6*max(r.y,0.)); vec3 toS=normalize(vec3(0.,6.,-4.)-vW); float g=pow(max(dot(r,toS),0.),14.); vec3 c=mix(uDeep*(.35+uDay),sk,f)+(uA*g+uB*pow(max(dot(r,normalize(vec3(9.,7.,-3.)-vW)),0.),20.)+uC*pow(max(dot(r,normalize(vec3(-9.,7.,-3.)-vW)),0.),20.))*.9*uOn; float s=pow(fbm(p*1.1+vec2(t*.2,-t*.3)+h),5.)*9.; c+=uGlow*vec3(.03,.65,.85)*s*(.8+.7*uKick); gl_FragColor=vec4(c,.94); }` });
+  const w = new THREE.Mesh(geo, m); w.position.y = y; w.userData.water = true; return k.put(w);
+}
+export const disc = (r, seg = 64) => new THREE.CircleGeometry(r, seg).rotateX(-Math.PI / 2);
+
+const V3 = THREE.Vector3;
+function lumpy(g, r, amp, f = 1.7) { const P = g.attributes.position, v = new V3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const n = Math.sin(v.x * f + r * 9) * Math.sin(v.y * f * 1.3 + r * 5) * Math.sin(v.z * f * 1.1 + r * 7) + 0.5 * Math.sin(v.x * f * 2.3 + r) * Math.sin(v.z * f * 2.7); v.multiplyScalar(1 + amp * n); P.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; }
+function clump(kind, r, fine) { // one tree crown, height 1, as merged leaf cards
+  const pos = [], nor = [], idx = [], card = (x, y, z, s, a, b) => { const n = new V3(x, (y - 0.6) * 0.8 + 0.35, z).normalize(), i = pos.length / 3; for (const [u, v] of [[-1, -1], [1, -1], [0, 1.2]]) { const c = Math.cos(a), q = Math.sin(a), h = v * s * Math.cos(b), w = v * s * Math.sin(b); pos.push(x + u * s * c - w * q, y + h, z + u * s * q + w * c); nor.push(n.x, n.y, n.z); } idx.push(i, i + 1, i + 2); };
+  const N = fine > 1 ? 4600 : fine ? 1500 : kind === 'conifer' ? 420 : 380, F = fine > 1 ? 0.3 : fine ? 0.55 : 1; for (let i = 0; i < N; i++) { const a = r() * 6.283; if (kind === 'conifer') { const h = 0.12 + 0.88 * Math.pow(r(), 1.15), R = (1.02 - h) * 0.27 * (0.55 + 0.45 * r()) + 0.008; card(R * Math.cos(a), h - R * 0.25, R * Math.sin(a), (0.028 + 0.03 * (1 - h)) * F, a + 1.57 + r(), 1.1 + 0.5 * r()); } else { const c = [[0, 0.72, 0, 0.27], [0.17, 0.58, 0.08, 0.2], [-0.16, 0.6, -0.1, 0.2], [0.04, 0.5, -0.17, 0.17], [-0.06, 0.86, 0.06, 0.15]][(r() * 5) | 0], z = 2 * r() - 1, q = Math.sqrt(1 - z * z), R = c[3] * (0.75 + 0.3 * r()); card(c[0] + R * q * Math.cos(a), c[1] + R * z * 0.75, c[2] + R * q * Math.sin(a), (0.045 + 0.025 * r()) * F, r() * 6.28, r() * 3); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g;
+}
+/** list: [x, y, z, height]. kind: 'conifer' (pines, cypress), 'leafy' (eucalyptus, oak). */
+export function trees(k, list, { kind = 'conifer', leaf = '#2f4a2c', trunk = '#4a3a2c' } = {}) {
+  const r = rng(list.length + 3), M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new V3(0, 1, 0), c = new THREE.Color(), t = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.008, 0.022, 0.75, 6).translate(0, 0.375, 0), k.mat(`bark${trunk}`), list.length); for (let v = 0; v < 2; v++) { const L = list.filter((_, i) => i % 2 === v), m = new THREE.InstancedMesh(clump(kind, r, list.length < 24 ? 2 : list.length < 200), new THREE.MeshStandardMaterial({ roughness: 0.9, side: THREE.DoubleSide }), L.length); L.forEach(([x, y, z, h], i) => { m.setMatrixAt(i, M.compose(new V3(x, y, z), q.setFromAxisAngle(Y, r() * 6.28), new V3(h * (0.85 + 0.4 * r()), h, h * (0.85 + 0.4 * r())))); m.setColorAt(i, c.set(leaf).multiplyScalar(0.7 + 0.7 * r())); }); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; k.put(m); }
+  list.forEach(([x, y, z, h], i) => t.setMatrixAt(i, M.compose(new V3(x, y, z), q.setFromAxisAngle(Y, i), new V3(h, h, h)))); t.frustumCulled = false; t.castShadow = true; k.put(t);
+}
+/** Leafy clumps: [x, y, z, size]. For vines, hedges and pots. flat < 1 squashes them into level sprays, like redwood boughs. */
+export function bushes(k, list, { leaf = '#54803a', fine = false, flat = 1 } = {}) {
+  const r = rng(list.length + 11), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color(), g = clump('leafy', r, fine).translate(0, -0.64, 0), m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 0.85, side: THREE.DoubleSide }), list.length);
+  list.forEach(([x, y, z, s], i) => { m.setMatrixAt(i, M.compose(new V3(x, y, z), q.setFromEuler(flat < 1 ? e.set(0.5 * r() - 0.25, r() * 6.28, 0.5 * r() - 0.25) : e.set(r() * 6.28, r() * 6.28, 0)), new V3(s, s * flat, s))); m.setColorAt(i, c.set(leaf).multiplyScalar(0.55 + 0.9 * r())); }); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; k.put(m);
+}
+export function rocks(k, list, mat = 'rock#6d6a66') { list.forEach(([x, y, z, s, sy = 0.7], i) => k.add(mat, lumpy(new THREE.IcosahedronGeometry(1, 3), i * 1.37, 0.16), k.mtx(x, y, z, { ry: i * 2.1, s: [s, s * sy, s * 0.9] }))); }
+/** Ground with a height function, also walkable. */
+export function terrain(k, mat, x0, x1, z0, z1, f, n = 90) { k.sheet(mat, (u, v) => { const x = x0 + (x1 - x0) * u, z = z0 + (z1 - z0) * v; return [x, f(x, z), z]; }, n, n); k.walk(x0, x1, z0, z1, f); }
+/** Drifting lights: fireflies, spores, snow, stardust. */
+export function motes(k, n, [x0, x1, y0, y1, z0, z1], { color = '#ffe08a', size = 0.06, k: gain = 3, fall = 0, drift = 0.6 } = {}) {
+  const r = rng(n), p = new Float32Array(n * 3), s = new Float32Array(n); for (let i = 0; i < n; i++) { p.set([x0 + (x1 - x0) * r(), y0 + (y1 - y0) * r(), z0 + (z1 - z0) * r()], i * 3); s[i] = r(); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aS', new THREE.BufferAttribute(s, 1));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...k.u, uCol: { value: new THREE.Color(color).multiplyScalar(gain) }, uSize: { value: size }, uFall: { value: fall }, uDrift: { value: drift }, uY: { value: new THREE.Vector2(y0, y1) } }, vertexShader: 'attribute float aS; uniform float uT,uSize,uFall,uDrift,uPx,uKick; uniform vec2 uY; varying float vA; void main(){ vec3 p=position; float a=aS*6.283; p+=uDrift*vec3(sin(uT*.31+a*3.),sin(uT*.43+a*5.)*.6,cos(uT*.27+a*7.)); if(uFall!=0.) p.y=uY.x+mod(p.y-uY.x-uFall*uT*(.6+.8*aS),uY.y-uY.x); vA=.35+.65*pow(.5+.5*sin(uT*(.6+aS)+a*11.),2.); vec4 v=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v; gl_PointSize=clamp(uSize*(.6+.8*aS)*uPx*projectionMatrix[1][1]/max(-v.z,.2),1.2,60.); }', fragmentShader: 'varying float vA; uniform vec3 uCol; void main(){ float r=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(uCol*vA*exp(-r*r*5.),1.); }' });
+  const o = new THREE.Points(g, m); o.frustumCulled = false; o.renderOrder = 4; return k.put(o);
+}
+export { lumpy };

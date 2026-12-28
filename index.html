@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Music World</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%232f6fde' stroke-width='3'/%3E%3Cpath d='M4 16h24M16 4c5 4 5 20 0 24M16 4c-5 4-5 20 0 24' fill='none' stroke='%232f6fde' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="venues/style.css">
+<link rel="stylesheet" href="world.css">
+<script type="importmap">{ "imports": { "three": "./venues/vendor/three/three.module.min.js", "three/addons/loaders/": "./instruments/lilypond/web/vendor/three/addons/loaders/", "three/addons/utils/": "./instruments/lilypond/web/vendor/three/addons/utils/", "three/addons/": "./venues/vendor/three/addons/" } }</script>
+</head>
+<body class="loading">
+<main id="hall">
+  <div id="now" aria-live="polite"><p id="what"></p><p id="why"></p><ol id="feed"></ol></div>
+  <div id="tags" aria-hidden="true"></div>
+  <div id="views2" role="group" aria-label="Where to watch from"><button type="button" data-v="auto">Follow the music</button><button type="button" data-v="front">Front row</button><button type="button" data-v="wide">From afar</button><button type="button" data-v="stage">On stage</button><button type="button" data-v="behind">Behind the drums</button></div>
+  <div id="signs" role="group" aria-label="Signs to the band" hidden></div>
+</main>
+<aside id="side" aria-label="Band, music, room and you">
+  <header>
+    <h1>Music World</h1><p id="bill"></p>
+    <div class="go"><button id="start" type="button" class="main"><span>Play</span></button><button id="skip" type="button" class="quiet" title="On to something else">Next</button></div>
+    <nav id="tabs" role="tablist"><button type="button" role="tab" data-t="band">Band</button><button type="button" role="tab" data-t="music">Music</button><button type="button" role="tab" data-t="room">Room</button><button type="button" role="tab" data-t="you">You</button></nav>
+  </header>
+  <div class="tab" data-t="band">
+    <section><h2>Studio sessions</h2><div id="sessions"></div><p class="hint">Choose a room and its band, or use Room to move your current group.</p></section>
+    <section><h2>Who plays</h2><label class="r"><span>Band</span><select id="bands"></select></label><p id="bandnote" class="hint"></p><div id="cast"></div>
+      <div class="add"><label class="r"><span>Add</span><select id="add"></select></label><button id="surprise" type="button" class="quiet">Surprise me</button></div></section>
+  </div>
+  <div class="tab" data-t="music">
+    <section><div class="seg" id="mode" role="radiogroup" aria-label="What to play"><button type="button" data-m="jam">Improvise</button><button type="button" data-m="score">Sheet music</button></div></section>
+    <div id="jam"><section><h2>How to improvise together</h2><div id="protocols"></div><div id="how"></div></section>
+      <section><h2>On what</h2><label class="r"><span>Style</span><select id="mstyle"></select></label><label class="r"><span>Key</span><select id="mkey"></select></label><label class="r"><span>Mode</span><select id="mmode"></select></label><label class="r"><span>Tempo</span><input id="mtempo" type="range" min="40" max="220" step="1"></label><label class="tick"><input id="on" type="checkbox" checked> Keep going with something new afterwards</label></section></div>
+    <div id="score" hidden><section><h2>Sheet music</h2><input id="find" type="search" placeholder="Bach, canon, flute, trio…" aria-label="Search the sheet music"><div id="shelf"></div></section>
+      <section id="piece" hidden><h2 id="ptitle"></h2><p id="pinfo" class="hint"></p><div id="parts"></div><label class="r"><span>Speed</span><input id="speed" type="range" min="0.5" max="1.5" step="0.05" value="1"></label><button id="castit" type="button" class="quiet">Call the players it needs</button><label class="tick"><input id="after" type="checkbox" checked> Then improvise on its chords</label></section></div>
+  </div>
+  <div class="tab" data-t="room"><section><h2>Pictures</h2><label class="r"><span>On stage</span><select id="art"></select></label><p id="artnote" class="hint"></p></section><section><h2>Who runs the lights</h2><div class="seg" id="lighting" role="radiogroup" aria-label="Lights"><button type="button" data-l="auto">The music</button><button type="button" data-l="notes">Every note</button><button type="button" data-l="hand">You</button></div></section><div id="venue"></div></div>
+  <div class="tab" data-t="you">
+    <section><h2>Sit in</h2><label class="tick"><input id="sit" type="checkbox"> Play with the band</label><label class="r"><span>Instrument</span><select id="mine"></select></label><label class="tick"><input id="typing" type="checkbox" checked> Letters A to ’ are piano keys, Z and X change the octave</label><button id="midi" type="button" class="quiet">Connect a MIDI keyboard</button><p id="midinote" class="hint">The others hear what you play. They answer it, leave you room, and give you a solo when the protocol does.</p></section>
+    <section><h2>Tell the band</h2><div id="wishes" class="chips"></div><p class="hint">Click a player in the room to give them the solo.</p></section>
+    <section><h2>Watching</h2><label class="tick"><input id="names" type="checkbox" checked> Names over the players</label><label class="tick"><input id="talk" type="checkbox" checked> Say what is going on</label></section>
+  </div>
+</aside>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

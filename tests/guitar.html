@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>MusicWorld string audio tests</title>
+<pre>Rendering…</pre>
+<script type="module">
+import { Sound } from '../js/sound/sound.js';
+import { INSTRUMENTS } from '../js/instruments.js';
+
+const log = document.querySelector('pre'), rate = 48000;
+async function render(instrument, art, velocity = 0.65, live = false) {
+  const ctx = new OfflineAudioContext(1, rate, rate);
+  const sound = new Sound();
+  sound.ctx = ctx;
+  sound.out = ctx.destination;
+  const who = { id: 'test', instrument, info: INSTRUMENTS[instrument] };
+  await sound.join(who);
+  if (live) {
+    sound.live('test', 57, velocity);
+    const pause = ctx.suspend(0.25).then(() => {
+      sound.live('test', 57, velocity, false);
+      return ctx.resume();
+    });
+    const result = await ctx.startRendering();
+    await pause;
+    return result.getChannelData(0);
+  }
+  sound.play('test', { m: 57, v: velocity, d: 0.6, art }, 0.01, 1);
+  if (art === 'stop') sound.hush();
+  return (await ctx.startRendering()).getChannelData(0);
+}
+function rms(data, start, end) {
+  const window = data.slice(start * rate, end * rate);
+  return Math.sqrt(window.reduce((sum, x) => sum + x * x, 0) / window.length);
+}
+function check(ok, label) {
+  if (!ok) throw Error(label);
+  log.textContent += 'PASS ' + label + '\n';
+}
+try {
+  log.textContent = '';
+  for (const instrument of ['guitar', 'acoustic', 'classical', 'bass', 'fretless', 'upright']) {
+    const a = await render(instrument), level = rms(a, 0.02, 0.12);
+    check(level > 0.025 && level < 0.23 && a.every(x => Math.abs(x) < 1), instrument + ' level ' + level.toFixed(3));
+    check(level > rms(a, 0.35, 0.55) && rms(a, 0.9, 1) < 0.0001, 'decay and release');
+    check(level > 1.6 * rms(await render(instrument, '', 0.22), 0.02, 0.12), 'velocity');
+    check(rms(await render(instrument, 'mute'), 0.2, 0.4) < 0.0001, 'palm mute');
+    for (const [data, hz] of [[a, 220], [await render(instrument, 'harm'), 440]]) {
+      const error = data.map((x, i) => x - data[i + Math.round(rate / hz)]);
+      check(rms(error, 0.2, 0.45) < 0.15 * rms(data, 0.2, 0.45), hz + ' Hz');
+    }
+  }
+  const live = await render('guitar', '', 0.65, true);
+  check(rms(live, 0.03, 0.2) > 0.02 && rms(live, 0.5, 1) < 0.0001, 'live key up');
+  check(rms(await render('guitar', 'stop'), 0, 1) < 0.0001, 'cancel pending notes');
+  log.textContent += 'Done';
+} catch (e) { log.textContent += e.stack; }
+</script>
