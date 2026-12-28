@@ -1,6 +1,6 @@
 # Music World
 
-[Open Music World](https://nicjams.github.io/musicWorld/) and choose a starting point.
+[Open Music World](https://nicjams.github.io/musicWorld/) and select a thumbnail to preview a mode. Click the large preview to begin.
 
 - **Take a tour** walks through the four modes.
 - **Watch a performance** starts Glass Garden with a projection driven by the band’s notes.

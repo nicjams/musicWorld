@@ -5,8 +5,10 @@ import studios from '../../venues/js/venues/studios.js';
 
 export function menu({run,options,preview,draft}){
   const $=s=>document.querySelector(s),page=$('#setup'),home=$('#home');
+  const player=$('#modePreview');
   function screen(content){
-    $('#doors').hidden=$('#extras').hidden=!!content;
+    player.hidden=$('#doors').hidden=$('#extras').hidden=!!content;
+    $('#hall').toggleAttribute('data-covered',!content);
     page.hidden=!content;
     page.innerHTML=content?'<button data-back>‹ Main menu</button>'+content:'';
     $('#homeMessage').textContent='';
@@ -21,7 +23,6 @@ export function menu({run,options,preview,draft}){
     catch(e){console.error(e);$('#homeMessage').textContent='Could not open this session. '+e.message;}
     finally{home.inert=false;}
   }
-  $('#launch').onclick=()=>open('watch');
   function setup(learn){
     const list=learn?SONGS:BANDS;
     const title=learn?'Learning studio':'Performance session';
@@ -33,9 +34,7 @@ export function menu({run,options,preview,draft}){
       <button class="begin">${learn?'Start learning':'Join the band'} ↗</button>`);
     $('.begin').onclick=()=>open(learn?'learn':'perform',{instrument:$('[data-inst]').value,item:list[+$('[data-item]').value],room:$('[data-room-choice]')?.value});
   }
-  $('#learn').onclick=()=>setup(true);
-  $('#perform').onclick=()=>setup(false);
-  $('#record').onclick=()=>{
+  function recording(){
     const project=draft();
     screen(`<h1>Recording session</h1>
       <p>${project?'Continue your saved loop.':'Start with four tracks.'} Switch methods anytime. This browser saves one MIDI project locally.</p>
@@ -58,9 +57,29 @@ export function menu({run,options,preview,draft}){
       <button class="begin">${i===steps.length-1?'Finish tour':'Next →'}</button>
       <button data-try>${$('#'+action+' span').firstChild.textContent} ↗</button>${i?'<button data-prev>‹ Previous</button>':''}`);
     $('.begin').onclick=()=>i===steps.length-1?reset():tour(i+1);
-    $('[data-try]').onclick=()=>$('#'+action).click();
+    $('[data-try]').onclick=()=>modes[action].start();
     if(i)page.querySelector('[data-prev]').onclick=()=>tour(i-1);
   }
-  $('#walkthrough').onclick=()=>tour(0);
+  const modes={
+    walkthrough:{info:'Explore the rooms, instruments and session controls.',label:'Start tour',start:()=>tour(0)},
+    launch:{info:'Glass Garden · Live band and reactive art',label:'Start performance',start:()=>open('watch')},
+    learn:{info:'Pick a song and practice the melody one bar at a time.',label:'Choose a lesson',start:()=>setup(true)},
+    perform:{info:'Choose your instrument and take the stage with a band.',label:'Set up performance',start:()=>setup(false)},
+    record:{info:'Layer live takes, edit MIDI or walk between instruments.',label:'Open recording studio',start:recording}
+  };
+  const cards=[...$('#doors').querySelectorAll('button')];
+  function select(card){
+    const mode=modes[card.id];
+    for(const button of cards)button.setAttribute('aria-pressed',button===card);
+    player.querySelector('img').src=card.querySelector('img').src;
+    player.querySelector('.previewTitle').textContent=card.querySelector('span').textContent;
+    player.querySelector('.previewInfo').textContent=mode.info;
+    player.querySelector('.previewAction').textContent=mode.label;
+    player.dataset.mode=card.id;
+    player.onclick=mode.start;
+    $('#homeMessage').textContent='';
+  }
+  for(const card of cards)card.onclick=()=>select(card);
+  select($('#launch'));
   return reset;
 }

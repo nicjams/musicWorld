@@ -37,6 +37,7 @@ function homeScreen(active){
   home.hidden=!active;
   document.body.classList.toggle('landing',active);
   $('#hall').inert=active;
+  $('#hall').toggleAttribute('data-covered',active&&!$('#doors').hidden);
   if(active)history.replaceState(null,'',location.pathname+location.search);
 }
 homeScreen(landing);
@@ -251,7 +252,7 @@ function onBar(s) { state = s;
 let failed = 0; const fail = (e) => { if (failed++ < 3) console.error('lights and pictures:', e); };
 function onNote(n, at) { if (n.drum && (n.m === 36 || n.m === 35)) { R.kicks.push(at); if (R.kicks.length > 60) R.kicks.shift(); } try { const x = { who: n.who, m: n.m, v: n.v, d: n.d, answers: n.answers || null, drum: !!n.drum }; director?.note?.(x); } catch (e) { fail(e); } }
 function tags() { const T = $('#tags'); T.replaceChildren(...stage.list.map((p, i) => { const d = el(`<div data-id="${p.id}" style="--c:${stage.color(i)}"><b>${esc(p.id === 'you' ? 'You' : p.name)}</b></div>`); return d; })); } const bubble = (id, t) => { const d = document.querySelector(`#tags [data-id="${id}"]`); if (!d) return; d.dataset.say = t; d.classList.add('say'); clearTimeout(d.off); d.off = setTimeout(() => d.classList.remove('say'), 1500); };
-function overlay() { requestAnimationFrame(overlay); const T = $('#tags'); T.hidden = !S.names; if (!S.names) return; const c = $('#stage'), w = c.clientWidth, h = c.clientHeight, taken = []; for (const d of T.children) { const p = stage.head(d.dataset.id), q = p && stage.screen(p), far = stage.camera && p ? stage.camera.position.distanceTo(p) : 99, on = q && q[0] > -0.05 && q[0] < 1.05 && q[1] > 0 && q[1] < 1 && far < 45; d.hidden = !on; if (!on) continue; const x = q[0] * w; let y = q[1] * h; for (let k = 0; k < 4; k++) { const hit = taken.find((o) => Math.abs(o[0] - x) < 104 && Math.abs(o[1] - y) < 21); if (!hit) break; y = hit[1] - 22; } taken.push([x, y]); d.style.transform = `translate(-50%,-100%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; d.style.opacity = far > 26 ? 0.55 : 1; d.classList.toggle('lead', show.playing && state?.lead === d.dataset.id); } } overlay();
+function overlay() { requestAnimationFrame(overlay); if(!home.hidden)return; const T = $('#tags'); T.hidden = !S.names; if (!S.names) return; const c = $('#stage'), w = c.clientWidth, h = c.clientHeight, taken = []; for (const d of T.children) { const p = stage.head(d.dataset.id), q = p && stage.screen(p), far = stage.camera && p ? stage.camera.position.distanceTo(p) : 99, on = q && q[0] > -0.05 && q[0] < 1.05 && q[1] > 0 && q[1] < 1 && far < 45; d.hidden = !on; if (!on) continue; const x = q[0] * w; let y = q[1] * h; for (let k = 0; k < 4; k++) { const hit = taken.find((o) => Math.abs(o[0] - x) < 104 && Math.abs(o[1] - y) < 21); if (!hit) break; y = hit[1] - 22; } taken.push([x, y]); d.style.transform = `translate(-50%,-100%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; d.style.opacity = far > 26 ? 0.55 : 1; d.classList.toggle('lead', show.playing && state?.lead === d.dataset.id); } } overlay();
 
 // ---------------------------------------------------------------- wishes and signs
 const WISH = { peak: 'Build it up', key: 'Go somewhere else' }; $('#wishes').replaceChildren(...Object.entries(WISH).map(([k, n]) => { const b = el(`<button type="button">${n}</button>`); b.onclick = () => { show.band?.signal(k); say(n); }; return b; })); let aim = null;

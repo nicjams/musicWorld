@@ -107,7 +107,7 @@ function step(dt) {
   if (S.sound) { const d = V3(0, 1, -2).sub(cam.p), a = Math.atan2(-d.x, -d.z) - cam.yaw; sound.hear(d.length() / sc, -Math.sin(a)); const b = sound.bands; u.uBands.value.set(b.x, b.y, b.z, b.w); } else u.uBands.value.set(0.25 + 0.55 * kick, 0.3 + 0.3 * kick, 0.25 + 0.2 * Math.sin(t * 2) ** 2, 0.2 + 0.2 * Math.sin(t * 3.1) ** 2);
   if (S.tour) { tourT += dt; if (tourT > 11) { tourT = 0; const n = world.v.views.length; if ((S.view ?? 0) + 1 < n) view((S.view ?? 0) + 1); else open(VENUES[(VENUES.indexOf(world.v) + 1) % VENUES.length].id); } }
 }
-function frame(ms) { requestAnimationFrame(frame); const dt = Math.min(0.1, (ms - last) / 1000 || 0.016); last = ms; if (document.hidden) return; step(dt); composer.render(dt); if (busy || Q.has('shot') || quality!=='auto')return;
+function frame(ms) { requestAnimationFrame(frame); const dt = Math.min(0.1, (ms - last) / 1000 || 0.016); last = ms; if (document.hidden || canvas.parentElement?.hasAttribute('data-covered')) return; step(dt); composer.render(dt); if (busy || Q.has('shot') || quality!=='auto')return;
   slow=slow*.95+dt*.05;
   if(++frames<100)return;
   frames=0;
