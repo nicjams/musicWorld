@@ -2,12 +2,15 @@
 <script type="importmap">{"imports":{"three":"../venues/vendor/three/three.module.min.js","three/addons/":"../venues/vendor/three/addons/","three/addons/loaders/":"../instruments/lilypond/web/vendor/three/addons/loaders/","three/addons/utils/":"../instruments/lilypond/web/vendor/three/addons/utils/"}}</script>
 <pre>Checking instruments…</pre>
 <script type="module">
+import {garden} from '../js/glass/garden.js';
 import {dress} from '../js/glass/materials.js';
 import {strings} from '../js/glass/strings.js';
 import {createPlayer} from '../js/bodies/player.js';
 import {INSTRUMENTS} from '../js/instruments.js';
 const log=document.querySelector('pre');
 let pass=0;
+const legacy={amb:{lit:1},key:{E:1},u:{uDay:{value:1},uT:{value:0}}};
+if(garden(legacy,false)!==null||legacy.amb.lit!==1)throw Error('Legacy venue must still load without shader hooks');
 for(const [instrument,info] of Object.entries(INSTRUMENTS)){
   try{
     const player=await createPlayer({instrument,look:{style:'crop'}});
@@ -21,6 +24,8 @@ for(const [instrument,info] of Object.entries(INSTRUMENTS)){
     if(!player.body.trunk.material.customProgramCacheKey().endsWith('-player'))throw Error('Missing player shader');
     if(['bass','fretless','guitar'].includes(instrument)){
       const {model,score}=player.prop.strings;
+      if(strings({model:{userData:model.userData,children:[]},score},day)!==null)
+        throw Error('Legacy instrument must retain solid strings');
       const wires=strings({model,score},day);
       wires.update(1.03,false);
       const hits=model.children.at(-1).material.uniforms.hits.value;

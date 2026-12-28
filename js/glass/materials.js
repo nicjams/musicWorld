@@ -143,7 +143,8 @@ export function dress(fig,day){
       shade(copy,kind,day,skin);
       copies.set(m,copy);
     }
-    originals.push([o,m]);o.material=copy;
+    originals.push([o,m]);
   });
+  for(const [o,m] of originals)o.material=copies.get(m);
   return ()=>{for(const [o,m] of originals)o.material=m;for(const m of copies.values())m.dispose();};
 }

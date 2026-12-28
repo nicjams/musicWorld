@@ -1,4 +1,3 @@
-import {garden} from './glass/garden.js';
 // The figures on the venue's stage: where they stand, what they look at, and what they do between the notes.
 import * as THREE from 'three';
 import { INSTRUMENTS } from './instruments.js';
@@ -9,15 +8,37 @@ const V = (...a) => new THREE.Vector3(...a), HUES = ['#ffb347', '#5cc8ff', '#ff6
 export class Stage {
   constructor(app) { this.app = app; this.figures = new Map(); this.wait = new Map(); this.group = new THREE.Group(); this.camera = null; const eye = new THREE.Mesh(new THREE.PlaneGeometry(0.001, 0.001), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); eye.frustumCulled = false; eye.onBeforeRender = (r, s, cam) => { if (cam.isPerspectiveCamera) this.camera = cam; }; this.eye = eye; }
   get world() { return this.app.world; }
-  finishRoom(enabled){
+  // The stage and cast must work even if optional shader modules are stale or unavailable.
+  async finishRoom(enabled){
+    const request=this.finishRequest={}, room=this.world;
+    const active=()=>this.finishRequest===request&&this.world===room;
     for(const f of this.figures.values()){f.finish?.dispose();f.finish=null;}
     this.finish?.dispose();
-    this.finish=enabled&&this.world.v.id==='atrium'?garden(this.world.k,this.app.calm):null;
-    for(const f of this.figures.values())f.finish=this.finish?.apply(f.fig);
-    if(this.world.v.id==='atrium')this.app.relight();
+    this.finish=null;
+    if(room.v.id!=='atrium')return;
+    if(!enabled){this.app.relight();return;}
+    try{
+      const {garden}=await import('./glass/garden.js');
+      if(!active())return;
+      this.finish=garden(room.k,this.app.calm);
+      if(!this.finish){this.app.gardenUnavailable();return;}
+      this.app.relight();
+      for(const f of this.figures.values())this.finishFigure(f);
+    }catch(error){
+      if(!active())return;
+      console.warn('Using original room materials',error);
+      this.finish?.dispose();
+      this.finish=null;
+      this.app.gardenUnavailable();
+    }
+  }
+  finishFigure(f){
+    if(!this.finish)return;
+    try{f.finish=this.finish.apply(f.fig);}
+    catch(error){console.warn('Using original instrument materials',f.instrument,error);}
   }
   /** A new room: the house band leaves, ours walks on. */
-  enter() { const W = this.world; if (!W) return; this.finishRoom(this.app.garden); const k = W.k, spots = k.spots || []; for (const s of spots) try { window.venues.place(s.name, new THREE.Group()); } catch { /* a spot without a stand-in */ } W.group.add(this.group, this.eye); k.ticks.push((t, c, o) => this.tick(o.dt)); const near = spots.filter((s) => Math.abs(s.at[0]) < 9), y = near.length ? near.map((s) => s.at[1]).sort((a, b) => a - b)[near.length >> 1] : k.stageH || 0; this.room = { y, scale: near[0]?.scale || 1, w: Math.min(k.stageW || Math.max(5, 2.2 * Math.max(2, ...near.map((s) => Math.abs(s.at[0])))), 15), d: Math.min(k.stageD || 6, 9), z: near.length ? Math.max(...near.map((s) => s.at[2])) : -1.4, id: W.v.id }; const sc = this.room.scale; this.room.z0 = k.stageD ? -0.35 * sc : this.room.z + 0.9 * sc; this.room.z1 = k.stageD ? Math.max(-k.stageD + 0.25, -7.5 * sc) : Math.min(...near.map((s) => s.at[2]), this.room.z - 1.5 * sc) - 1.1 * sc; this.arrange(); }
+  enter() { const W = this.world; if (!W) return; const k = W.k, spots = k.spots || []; for (const s of spots) try { window.venues.place(s.name, new THREE.Group()); } catch { /* a spot without a stand-in */ } W.group.add(this.group, this.eye); k.ticks.push((t, c, o) => this.tick(o.dt)); const near = spots.filter((s) => Math.abs(s.at[0]) < 9), y = near.length ? near.map((s) => s.at[1]).sort((a, b) => a - b)[near.length >> 1] : k.stageH || 0; this.room = { y, scale: near[0]?.scale || 1, w: Math.min(k.stageW || Math.max(5, 2.2 * Math.max(2, ...near.map((s) => Math.abs(s.at[0])))), 15), d: Math.min(k.stageD || 6, 9), z: near.length ? Math.max(...near.map((s) => s.at[2])) : -1.4, id: W.v.id }; const sc = this.room.scale; this.room.z0 = k.stageD ? -0.35 * sc : this.room.z + 0.9 * sc; this.room.z1 = k.stageD ? Math.max(-k.stageD + 0.25, -7.5 * sc) : Math.min(...near.map((s) => s.at[2]), this.room.z - 1.5 * sc) - 1.1 * sc; this.arrange(); this.finishRoom(this.app.garden); }
   color(i) { return HUES[i % HUES.length]; }
   /** Where everybody stands (plot.js), each at the height of the floor there: some stages have steps. */
   places(list) {
@@ -35,7 +56,7 @@ export class Stage {
     const S = this.room.scale; for (const [i, p] of list.entries()) { const put = (f) => { const cx = Math.min(2.2, this.room.w * 0.24), cz = Math.min(-0.45, this.room.z + 1.1), q = at.get(p.id) || { x: cx, z: cz, face: Math.atan2(-cx, this.room.z - 0.8 - cz) }; f.home = q; f.fig.group.position.set(q.x, q.y ?? this.room.y, q.z); const body=f.fig.body.group;
       // Some props rotate the whole rig (the grand piano is side-on).
       const offset=body.parent===f.fig.group?0:body.parent.rotation.y;
-      f.fig.group.rotation.y=q.face-(p.id==='you'?offset:0); f.fig.group.scale.setScalar(S); f.color = this.color(i); }; const has = this.figures.get(p.id); if (has) { put(has); continue; } const token = {}; this.wait.set(p.id, token); createPlayer({ look: p.look, instrument: p.instrument, tone: p.tone, seed: i + 1 + p.id.length }).then((fig) => { if (this.wait.get(p.id) !== token || !this.list.includes(p)) { fig.dispose(); return; } const f = { fig, id: p.id, instrument: p.instrument, name: p.name, gesture: null, gaze: null, until: 0 }; put(f); f.finish=this.finish?.apply(fig); this.figures.set(p.id, f); this.group.add(fig.group); this.app.onfigure?.(p.id); }).catch((e) => { console.error(p.name, p.instrument, e); this.app.onfigure?.(p.id, e); }); }
+      f.fig.group.rotation.y=q.face-(p.id==='you'?offset:0); f.fig.group.scale.setScalar(S); f.color = this.color(i); }; const has = this.figures.get(p.id); if (has) { put(has); continue; } const token = {}; this.wait.set(p.id, token); createPlayer({ look: p.look, instrument: p.instrument, tone: p.tone, seed: i + 1 + p.id.length }).then((fig) => { if (this.wait.get(p.id) !== token || !this.list.includes(p)) { fig.dispose(); return; } const f = { fig, id: p.id, instrument: p.instrument, name: p.name, gesture: null, gaze: null, until: 0 }; put(f); this.figures.set(p.id, f); this.group.add(fig.group); this.finishFigure(f); this.app.onfigure?.(p.id); }).catch((e) => { console.error(p.name, p.instrument, e); this.app.onfigure?.(p.id, e); }); }
   }
   /** A sign from one to another (or to all): the body shows it, and the other looks. */
   cue({ from, to, kind, sign }) { const a = this.figures.get(from), t = performance.now() / 1000, K = { point: 'point', nod: 'nod', raise: 'raise', listen: 'listen', hey: 'nod', sign: 'point' }[kind] || 'nod'; if (a) { a.gesture = { kind: K, t, len: K === 'nod' ? 0.8 : 1.5 }; a.sign = sign ? { kind: sign, t, len: 1.6 } : a.sign; a.gaze = to ? { id: to } : { crowd: true }; a.until = t + 2.4; } const b = to && this.figures.get(to); if (b) { b.gaze = { id: from }; b.until = t + 2; if (kind === 'point') b.gesture = { kind: 'nod', t: t + 0.7, len: 0.8 }; } }

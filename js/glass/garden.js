@@ -98,6 +98,8 @@ function contact(body){
 }
 
 export function garden(k,calm){
+  // Previous room builds do not expose the window. Check before changing any materials.
+  if(!k.gardenView?.material||!k.u?.uDay||!k.u.uT)return null;
   const day=k.u.uDay, undo=[],originalAmb=k.amb,originalKey=k.key;
   k.amb={sky:'#fff0ce',ground:'#be8775',dark:.44,lit:1.06};
   k.key={...k.key,E:2.35,color:'#ffd19b',source:[-2.37,3.06,-4.36]};
@@ -123,8 +125,14 @@ export function garden(k,calm){
   sky.needsUpdate=true;
   return {
     apply(fig){
-      const restore=dress(fig,day),shadow=contact(fig.body);
-      const wire=fig.prop.strings&&strings(fig.prop.strings,day);
+      const restore=dress(fig,day);
+      let shadow,wire;
+      try{
+        shadow=contact(fig.body);
+        if(fig.prop.strings)wire=strings(fig.prop.strings,day);
+      }catch(error){
+        shadow?.dispose();restore();throw error;
+      }
       return {
         update(now,reduced){shadow.update();wire?.update(now,reduced);},
         dispose(){shadow.dispose();wire?.dispose();restore();}

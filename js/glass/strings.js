@@ -5,6 +5,7 @@ import * as T from 'three';
 export function strings({model,score},day){
   const {lines,scale}=model.userData;
   const solid=model.children.find(o=>o.userData.wires);
+  if(!solid)return null; // Older instruments have the strings baked into the hardware.
   const geo=new T.BufferGeometry(),xyz=[],params=[],idx=[],segments=40;
   const hits=lines.map(()=>new T.Vector3(0,0,1));
   lines.forEach(([x,z,X,Z],i)=>{
