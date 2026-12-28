@@ -28,7 +28,18 @@
       <div class="add"><label class="r"><span>Add</span><select id="add"></select></label><button id="surprise" type="button" class="quiet">Surprise me</button></div></section>
   </div>
   <div class="tab" data-t="music">
-    <section><div class="seg" id="mode" role="radiogroup" aria-label="What to play"><button type="button" data-m="jam">Improvise</button><button type="button" data-m="score">Sheet music</button></div></section>
+    <section><div class="seg" id="mode" role="radiogroup" aria-label="What to play"><button type="button" data-m="jam">Improvise</button><button type="button" data-m="original">Originals</button><button type="button" data-m="score">Sheet music</button></div></section>
+    <div id="original" hidden>
+      <section><h2>51 originals</h2><label class="r"><span>Genre</span><select id="songGenre"></select></label>
+        <div id="tunes"></div><p class="hint">Choose a song to load its band. Press Play to start, or Next for another song.</p>
+      </section>
+      <section><h2 id="songTitle"></h2><p id="songParts" class="hint"></p><div id="changes"></div>
+        <p class="hint" id="songForm"></p>
+        <button type="button" class="quiet" id="downloadSong">Download MIDI</button> <a id="linkSong" target="_blank" rel="noopener">Song link ↗</a>
+        <p class="hint">The melody stays the same. The band improvises a new solo each time. MIDI captures a fixed take with the suggested band.</p>
+        <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0 · Public domain</a>
+      </section>
+    </div>
     <div id="jam"><section><h2>How to improvise together</h2><div id="protocols"></div><div id="how"></div></section>
       <section><h2>On what</h2><label class="r"><span>Style</span><select id="mstyle"></select></label><label class="r"><span>Key</span><select id="mkey"></select></label><label class="r"><span>Mode</span><select id="mmode"></select></label><label class="r"><span>Tempo</span><input id="mtempo" type="range" min="40" max="220" step="1"></label><label class="tick"><input id="on" type="checkbox" checked> Keep going with something new afterwards</label></section></div>
     <div id="score" hidden><section><h2>Sheet music</h2><input id="find" type="search" placeholder="Bach, canon, flute, trio…" aria-label="Search the sheet music"><div id="shelf"></div></section>

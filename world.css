@@ -23,3 +23,12 @@
 #sessions button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
 #sessions small{display:block;color:var(--muted);font-size:12px}
 #sessions b{font-weight:600;font-size:14px}
+#tunes {display:grid;gap:7px;margin-top:14px}
+#tunes button {text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+#tunes button[aria-pressed=true],#tunes button:hover {background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+#tunes small {display:block;font-size:13px;color:var(--muted)}
+#changes {display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#changes span {text-align:center;background:var(--surface);padding:7px 0;border-radius:6px;font-size:14px}
+#changes .current {background:var(--accent);color:white}
+#original a {font-size:14px;color:var(--accent-ink)}
+#linkSong {margin-left:14px}
