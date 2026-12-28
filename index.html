@@ -18,9 +18,19 @@
 </main>
 <aside id="side" aria-label="Band, music, room and you">
   <header>
-    <h1>Music World</h1><p id="bill"></p>
+    <div class="mast">
+      <svg aria-hidden="true" viewBox="0 0 48 48" width="46" height="46">
+        <circle cx="24" cy="24" r="23" fill="#ff965e"/>
+        <g stroke="#201e21" stroke-width="2" fill="none">
+          <circle cx="24" cy="24" r="17"/><ellipse cx="24" cy="24" rx="9" ry="17"/>
+          <path d="M9 16q15 4 30 0M9 32q15-4 30 0M7 24h34"/>
+          <circle cx="24" cy="24" r="6" fill="#201e21"/>
+        </g><circle cx="24" cy="24" r="2" fill="#ffdb98"/>
+      </svg>
+      <div><h1>Music World</h1><p id="bill"></p></div>
+    </div>
     <div class="go"><button id="start" type="button" class="main"><span>Play</span></button><button id="skip" type="button" class="quiet" title="On to something else">Next</button></div>
-    <nav id="tabs" role="tablist"><button type="button" role="tab" data-t="band">Band</button><button type="button" role="tab" data-t="music">Music</button><button type="button" role="tab" data-t="room">Room</button><button type="button" role="tab" data-t="you">You</button></nav>
+    <nav id="tabs" role="tablist"><button type="button" role="tab" data-t="band"><svg aria-hidden="true" viewBox="0 0 22 22" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-3q0-4 5-4t5 4v3M5 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 4q5 2 0 6M16 12q4 0 4 6"/></svg>Band</button><button type="button" role="tab" data-t="music"><svg aria-hidden="true" viewBox="0 0 22 22" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16V5l11-2v11M8 9l11-2M8 16a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M19 14a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0"/></svg>Music</button><button type="button" role="tab" data-t="room"><svg aria-hidden="true" viewBox="0 0 22 22" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V7l8-4 8 4v11l-8 2zM11 3v11l8 4M3 18l8-4"/></svg>Room</button><button type="button" role="tab" data-t="you"><svg aria-hidden="true" viewBox="0 0 22 22" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19q0-6 7-6t7 6M7 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/></svg>You</button></nav>
   </header>
   <div class="tab" data-t="band">
     <section><h2>Studio sessions</h2><div id="sessions"></div><p class="hint">Choose a room and its band, or use Room to move your current group.</p></section>
@@ -54,7 +64,11 @@
   </div>
   <div class="tab" data-t="room"><section><h2>Pictures</h2><label class="r"><span>On stage</span><select id="art"></select></label><p id="artnote" class="hint"></p></section><section><h2>Who runs the lights</h2><div class="seg" id="lighting" role="radiogroup" aria-label="Lights"><button type="button" data-l="auto">The music</button><button type="button" data-l="notes">Every note</button><button type="button" data-l="hand">You</button></div></section><div id="venue"></div></div>
   <div class="tab" data-t="you">
-    <section><h2>Sit in</h2><label class="tick"><input id="sit" type="checkbox"> Play with the band</label><label class="r"><span>Instrument</span><select id="mine"></select></label><label class="tick"><input id="typing" type="checkbox" checked> Letters A to ’ are piano keys, Z and X change the octave</label><button id="midi" type="button" class="quiet">Connect a MIDI keyboard</button><p id="midinote" class="hint">The others hear what you play. They answer it, leave you room, and give you a solo when the protocol does.</p></section>
+    <section><h2>Sit in</h2><label class="tick"><input id="sit" type="checkbox"> Play with the band</label><label class="r"><span>Instrument</span><select id="mine"></select></label><label class="tick"><input id="typing" type="checkbox" checked> Use computer keyboard</label>
+      <div class="manual">
+        <div id="ivories" role="group" aria-label="Piano keys"></div>
+        <div class="octaves"><button id="downOct" aria-label="Lower octave">− <kbd>Z</kbd></button><output id="octave"></output><button id="upOct" aria-label="Raise octave">+ <kbd>X</kbd></button></div>
+      </div><button id="midi" type="button" class="quiet">Connect a MIDI keyboard</button><p id="midinote" class="hint">Turn on Play with the band, then tap the keys or type to join in.</p></section>
     <section><h2>Tell the band</h2><div id="wishes" class="chips"></div><p class="hint">Click a player in the room to give them the solo.</p></section>
     <section><h2>Watching</h2><label class="tick"><input id="names" type="checkbox" checked> Names over the players</label><label class="tick"><input id="talk" type="checkbox" checked> Say what is going on</label></section>
   </div>

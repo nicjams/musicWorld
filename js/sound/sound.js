@@ -1,3 +1,4 @@
+import {Electronic} from './electronic.js';
 // Everybody's sound. Players of Keys Station's instruments use its engines; guitars and basses use plucked strings. Others play the GeneralUser GS sound bank
 // through one synthesizer, each on a channel with an output of its own, so that everyone has an amp.
 import { VENDOR } from '../../instruments/lilyGuitar/web/js/gp.js';
@@ -23,15 +24,19 @@ export class Sound {
   async join(who, { x = 0, bpm = 100 } = {}) {
     this.leave(who.id); const { info, tone = {} } = who, v = { id: who.id, who, amp: new Amp(this.ctx, tone, info.family, this.out, bpm), last: null, until: 0, db: 0, soft: [], heard: 0 }; this.voices.set(who.id, v); v.gain = (BASE[who.roles?.[0] === 'bass' ? 'bass' : info.family] || 0.85) * (who.gain ?? 1); v.amp.place(x, v.gain);
     const { guitar, bass } = info.sound;
-    if (guitar || bass) {
-      v.strings = bass ? new Bass(this.ctx, v.amp.in, bass, tone, who.habits)
+    if (info.sound.electronic) {
+      v.patch = info.sound.electronic;
+      v.engine = new Electronic(this.ctx, v.amp.in, v.patch);
+      this.recall(v);
+    } else if (guitar || bass) {
+      v.engine = bass ? new Bass(this.ctx, v.amp.in, bass, tone, who.habits)
         : new Guitar(this.ctx, v.amp.in, guitar, tone);
       // Feed the existing pedals at the same level as the bank, then compensate after the amp.
-      v.strings.input.gain.value *= 0.25;
+      v.engine.input.gain.value *= 0.25;
       const drive = Math.max(tone.drive || 0, (tone.fuzz || 0) * 1.1);
       v.db = 12 - (drive > 0.08 ? Math.min(22, 36 * drive) : 0);
       v.amp.trim.gain.value = 10 ** (v.db / 20);
-      v.patch = bass ? 'bass-' + v.strings.style : 'pluck-' + guitar + '-' + (tone.guitar || tone.gm || 'default');
+      v.patch = bass ? 'bass-' + v.engine.style : 'pluck-' + guitar + '-' + (tone.guitar || tone.gm || 'default');
       this.recall(v);
     }
     else if (info.sound.kit) { const k = info.sound.kit; v.kit = k; const old = OLD.includes(k), data = old ? await import(`../../instruments/keysStation/js/synths/${k}.js`) : null, kit = old ? null : await loadKit(k), D = data || kit.data; await this.rack.starting; if (kit) this.rack.engines[k] = kit.Engine; await this.rack.module(k); if (this.voices.get(who.id) !== v) return null; const dev = old ? { LEVELS: (await import('../../instruments/keysStation/js/synths/levels.js')).LEVELS[k] } : D; v.data = D; v.levels = dev.LEVELS || {}; v.box = new Voice(this.rack, k, v.amp.in); this.patch(who.id, who.patch ?? this.guess(v)); this.rack.live.set(who.id, v.box); this.recall(v); }
@@ -42,14 +47,14 @@ export class Sound {
   patches(id) { const v = this.voices.get(id); return v?.data ? v.data.patches.map((p, i) => ({ i, name: p.name, cat: p.cat })) : []; }
   patch(id, i) { const v = this.voices.get(id), p = v?.data.patches[i]; if (!p) return; v.patch = i; v.box.load(JSON.parse(JSON.stringify({ ...p.p, trim: v.levels[p.name] ?? p.p.trim ?? 1 }))); }
   cc(v, c, x, at) { this.synth.controllerChange(v.ch, c, Math.round(x), at === undefined ? undefined : { time: at }); }
-  leave(id) { const v = this.voices.get(id); if (!v) return; this.voices.delete(id); v.strings?.hush(); if (v.box) { v.box.end(); this.rack.live.delete(id); } if (v.ch !== undefined) { this.synth.controllerChange(v.ch, 120, 0); this.synth.disconnectChannel(v.amp.in, v.ch); this.free.unshift(v.ch); } setTimeout(() => v.amp.dispose(), 200); }
+  leave(id) { const v = this.voices.get(id); if (!v) return; this.voices.delete(id); v.engine?.hush(); if (v.box) { v.box.end(); this.rack.live.delete(id); } if (v.ch !== undefined) { this.synth.controllerChange(v.ch, 120, 0); this.synth.disconnectChannel(v.amp.in, v.ch); this.free.unshift(v.ch); } setTimeout(() => v.amp.dispose(), 200); }
   key(v) { return `${v.who.id}|${v.who.instrument}|${v.gm ?? v.patch}`; } learn(v) { this.known[this.key(v)] = +v.db.toFixed(1); try { localStorage.setItem('musicWorld.public.levels', JSON.stringify(this.known)); } catch { /* a private window */ } } recall(v) { const db = this.known[this.key(v)]; if (db === undefined) return; v.db = db; v.heard = 30; v.amp.trim.gain.value = 10 ** (db / 20); }
   /** Every voice listens to itself and settles at the loudness it ought to have: sounds and amps differ by 25 dB. */
   balance() { const now = this.ctx?.currentTime, b = (this.buf ||= new Float32Array(16384)); for (const v of this.voices.values()) { while (v.soft.length && v.soft[0].t < now - 0.45) v.soft.shift(); const l = v.soft.filter((x) => x.t < now); if (!l.length) continue; v.amp.ear.getFloatTimeDomainData(b); let e = 0; for (let i = 0; i < b.length; i++) e += b[i] * b[i]; const db = 10 * Math.log10(e / b.length + 1e-12); if (db < -75) continue; const loud = l.reduce((a, x) => a + x.v, 0) / l.length, few = Math.min(0, 10 * Math.log10(l.reduce((a, x) => a + Math.min(0.4, x.d), 0) / 0.4)), want = (AIM[v.who.roles?.[0] === 'bass' ? 'bass' : v.who.info.family] ?? -21) + 14 * Math.log10(loud / 0.55) + 0.7 * few; v.heard++; v.db += Math.max(-4, Math.min(4, (want - db - v.db))) * Math.max(0.07, 0.8 / v.heard ** 0.5); v.db = Math.max(-24, Math.min(28, v.db)); if (v.heard % 25 === 0) this.learn(v); v.amp.trim.gain.setTargetAtTime(10 ** (v.db / 20), now, 0.15); } }
   /** One note at an exact time. n: from the band, with bends, slides and so on; sec: seconds a beat. */
   play(id, n, at, sec) {
     const v = this.voices.get(id); if (!v) return; const now = this.ctx.currentTime; at = Math.max(at, now + 0.002); const d = Math.max(0.03, n.d * sec), vel = Math.max(1, Math.min(127, Math.round(127 * n.v ** 0.85))), { info } = v.who, m = Math.round(n.m); v.amp.note(at, n.v); v.soft.push({ t: at, v: n.v, d }); if (v.soft.length > 400) v.soft.shift();
-    if (v.strings) { v.strings.play(m, n, at, d); return; }
+    if (v.engine) { v.engine.play(m, n, at, d); return; }
     if (v.box) { const b = v.box, bend = v.data && info.voices === 1 && (n.art === 'slide' || n.art === 'bend'); b.send({ k: 'on', n: m, v: n.v, t: at }); b.send({ k: 'off', n: m, t: at + d * (info.hold ? 1 : 0.98) }); void bend; if (n.art === 'vib' && info.hold) { b.send({ k: 'ctl', c: 'mod', v: 0, t: at }); b.send({ k: 'ctl', c: 'mod', v: 0.35, t: at + Math.min(0.3, d * 0.5) }); b.send({ k: 'ctl', c: 'mod', v: 0, t: at + d }); } if (n.swell && v.kit === 'hammond') for (let i = 0; i <= 6; i++) b.send({ k: 'ctl', c: 'expr', v: 0.5 + 0.5 * i / 6, t: at + d * i / 8 }); return; }
     const s = this.synth, ch = v.ch, o = { time: at }; if (v.ch === undefined || !s) return; if (n.drum) { s.noteOn(ch, m, vel, o); s.noteOff(ch, m, { time: at + Math.max(0.05, d) }); return; }
     const key = m + (info.sound.up || 0) + (n.art === 'harm' ? 12 : 0), wheel = (semi, t) => s.pitchWheel(ch, Math.max(0, Math.min(16383, Math.round(8192 + 8192 * semi / 12))), { time: t }), solo = !n.under && (info.voices === 1 || at > v.until - 0.02);
@@ -58,9 +63,9 @@ export class Sound {
     s.noteOn(ch, key, n.art === 'mute' ? Math.round(vel * 0.8) : vel, o); s.noteOff(ch, key, { time: at + (n.art === 'mute' ? Math.min(d, 0.07) : d) }); if (!n.under) v.last = m; v.until = Math.max(v.until, at + d);
   }
   /** Notes from a person at the keyboard: down and up as they come. */
-  live(id, m, v, on = true) { const x = this.voices.get(id); if (!x) return; const t = this.ctx.currentTime; if (x.strings) x.strings.live(m, v, on); else if (x.box) x.box.send(on ? { k: 'on', n: m, v } : { k: 'off', n: m }); else if (on) this.synth.noteOn(x.ch, m + (x.who.info.sound.up || 0), Math.round(127 * v)); else this.synth.noteOff(x.ch, m + (x.who.info.sound.up || 0)); if (on) x.amp.note(t, v); }
+  live(id, m, v, on = true) { const x = this.voices.get(id); if (!x) return; const t = this.ctx.currentTime; if (x.engine) x.engine.live(m, v, on); else if (x.box) x.box.send(on ? { k: 'on', n: m, v } : { k: 'off', n: m }); else if (on) this.synth.noteOn(x.ch, m + (x.who.info.sound.up || 0), Math.round(127 * v)); else this.synth.noteOff(x.ch, m + (x.who.info.sound.up || 0)); if (on) x.amp.note(t, v); }
   tempo(bpm) { for (const v of this.voices.values()) v.amp.tempo(bpm); for (const v of this.voices.values()) v.box?.send({ k: 'bpm', v: bpm }); }
-  hush() { for (const v of this.voices.values()) { if (v.strings) v.strings.hush(); else if (v.box) { v.box.send({ k: 'flush' }); } else if (v.ch !== undefined) { this.synth.controllerChange(v.ch, 120, 0); this.synth.pitchWheel(v.ch, 8192); } } }
+  hush() { for (const v of this.voices.values()) { if (v.engine) v.engine.hush(); else if (v.box) { v.box.send({ k: 'flush' }); } else if (v.ch !== undefined) { this.synth.controllerChange(v.ch, 120, 0); this.synth.pitchWheel(v.ch, 8192); } } }
   mix(id, x, g) { const v = this.voices.get(id); if (v) v.amp.place(x, v.gain * g); }
 }
 void KIT;

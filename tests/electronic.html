@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Electronic voice checks</title>
+<pre>Rendering…</pre>
+<script type="module">
+import {Electronic} from '../js/sound/electronic.js';
+import {INSTRUMENTS} from '../js/instruments.js';
+const log=document.querySelector('pre');
+for(const {sound} of Object.values(INSTRUMENTS)){
+  if(!sound.electronic)continue;
+  const c=new OfflineAudioContext(1,48000,48000);
+  const engine=new Electronic(c,c.destination,sound.electronic);
+  engine.play(sound.electronic==='beatbox'?36:48,{v:.8},.05,.25);
+  engine.play(42,{v:.7},.35,.1);
+  const data=(await c.startRendering()).getChannelData(0);
+  const peak=Math.max(...data.map(Math.abs));
+  log.textContent+='\n'+sound.electronic+' '+(peak>.004&&peak<1&&data.slice(-1000).every(x=>!x)?'OK':'FAIL')+' peak '+peak.toFixed(3);
+}
+</script>

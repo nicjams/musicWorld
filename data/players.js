@@ -6333,7 +6333,9 @@ export const PLAYERS = {
     "folder": "electronic",
     "plays": [
       "moog",
-      "prophet"
+      "prophet",
+      "acid",
+      "cdj"
     ],
     "traits": {
       "density": 0.6,
@@ -6392,7 +6394,8 @@ export const PLAYERS = {
     "plays": [
       "continuum",
       "moog",
-      "steinway"
+      "steinway",
+      "push"
     ],
     "traits": {
       "density": 0.35,
@@ -6453,7 +6456,9 @@ export const PLAYERS = {
       "prophet",
       "virus",
       "steinway",
-      "drums"
+      "drums",
+      "beatbox",
+      "vinyl"
     ],
     "traits": {
       "density": 0.88,
@@ -6513,7 +6518,8 @@ export const PLAYERS = {
     "folder": "electronic",
     "plays": [
       "modx",
-      "virus"
+      "virus",
+      "controller"
     ],
     "traits": {
       "density": 0.4,

@@ -19,11 +19,17 @@ The players trade solos and sometimes stretch a chorus. Between songs they impro
 
 Edit the running orders in `data/setlists.js`. Run `node tests/concert.mjs` to check every set and the manual cues.
 
+## DJ & Electronic
+
+Change a player's instrument in **Band** or pick your own in **You**. The vinyl rig plays synthesized scratches, Push plays FM plucks, the twin decks use detuned saws and the performance controller plays swelling chords. The acid sequencer covers bass and the drum machine maps percussion to GM notes and a second row starting at middle C. The decks perform generated notes and do not load records or Ableton projects.
+
+Enable **Play with the band** to tap the on-screen keyboard or use the letter keys. Z and X change octaves. The keyboard also highlights incoming MIDI notes in range.
+
 ## Development
 
 Serve this folder with `python3 -m http.server 8940 --bind 127.0.0.1` and open http://localhost:8940/. No build or API keys are required. WebGL and Web Audio are required. The first performance may download a 32 MB SoundFont. Use HTTPS or localhost for AudioWorklet and MIDI.
 
-Run `npm test` with Node 22.12 or later. Visit tests/models.html and tests/guitar.html through the server for browser checks. The venue markup in venues/index.html supplies the room controls to the main page.
+Run `npm test` with Node 22.12 or later. Visit tests/models.html, tests/electronic.html and tests/guitar.html through the server for browser checks. The venue markup in venues/index.html supplies the room controls to the main page.
 
 ## Publication
 

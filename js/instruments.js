@@ -6,6 +6,9 @@
 //   breath  has to breathe between phrases; bow, pluck, strike: how a note begins and whether it can be held (hold)
 const I = (name, family, roles, range, voices, sound, prop, o = {}) => ({ name, family, roles, range, voices, sound, prop, sit: 0, wide: 1.3, hold: false, ...o });
 const kit = (id) => ({ kit: id });
+// Keep drum semantics for the arranger while grouping all performance gear together in the picker.
+const deck = (name,id,roles,range,voices,wide=1.35) =>
+  I(name,roles[0]==='drums'?'drums':'electronic',roles,range,voices,{electronic:id},'electronic',{wide,hold:voices>1});
 export const INSTRUMENTS = {
   drums: I('Drum kit', 'drums', ['drums'], [35, 59], 4, { gm: 0, drums: true }, 'drums', { sit: 0.5, wide: 2.5 }),
   percussion: I('Congas and percussion', 'drums', ['perc'], [54, 82], 2, { gm: 0, drums: true }, 'percussion', { wide: 1.65 }),
@@ -49,4 +52,10 @@ export const INSTRUMENTS = {
   virus: I('Access Virus TI2', 'keys', ['pad', 'lead', 'chords'], [36, 91], 6, kit('virus'), 'keys', { hold: true }), continuum: I('Haken Continuum', 'keys', ['lead', 'pad'], [28, 96], 2, kit('continuum'), 'touch', { wide: 1.7, hold: true }),
   theremin: I('Etherwave Theremin', 'keys', ['lead', 'pad'], [48, 88], 1, kit('theremin'), 'touch', { hold: true }),
   vibraphone: I('Vibraphone', 'mallets', ['chords', 'lead', 'pad'], [53, 89], 4, kit('vibraphone'), 'mallets', { wide: 1.8 }), marimba: I('Marimba', 'mallets', ['chords', 'lead'], [36, 96], 4, kit('marimba'), 'mallets', { wide: 2.8 }), xylophone: I('Xylophone', 'mallets', ['lead'], [65, 108], 2, kit('xylophone'), 'mallets', { wide: 1.8 }),
+  vinyl: deck('Vinyl turntable + scratch mixer','vinyl',['lead'],[48,78],1),
+  push: deck('Ableton Push','push',['chords','lead','pad'],[36,96],8),
+  cdj: deck('Twin club decks + DJ mixer','cdj',['lead','pad'],[43,84],3,1.65),
+  controller: deck('EDM performance controller','controller',['pad','chords','lead'],[36,88],6,1.55),
+  acid: deck('Acid bass sequencer','acid',['bass','lead'],[28,65],1),
+  beatbox: deck('Analog drum machine','beatbox',['drums'],[35,59],8),
 };
