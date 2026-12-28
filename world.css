@@ -180,3 +180,71 @@
   .performer #views2 button:not([data-v=auto]):not([data-v=eyes]) {display:none}
   .performer #views2 button[data-v=eyes] {display:none}
 }
+
+/* Five doors into the live room */
+#home {gap:16px;padding:clamp(20px,3.4vw,60px)}
+#home [hidden],.working #side .go,.working #tabs,.working .tab,.working #views2,.working #now,.working #signs,.working #fold {display:none!important}
+#home h1 {font-size:clamp(38px,4.1vw,68px);line-height:1;margin:12px 0 22px;letter-spacing:-.05em}
+#doors button {display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:14px;text-align:left;font-size:16px;padding:14px 16px}
+#doors button svg {fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#doors i {font:18px Georgia}
+#home button small {display:block;margin-top:4px;font-size:12px;font-weight:400;opacity:.82}
+#home button:hover {text-decoration:none;border-color:#ffc48a}
+#extras {display:flex;gap:10px}
+#home #extras button,#home [data-back] {margin:0;background:transparent;border:0;padding:8px 0;font-size:14px;text-align:left;color:#f7cc94}
+#home #resume {text-align:right}
+#home #homeMessage:empty {display:none}
+#setup label {display:block;margin:18px 0;font-size:14px}
+#setup select {display:block;width:100%;background:#14271f;color:#fff1dc;border:1px solid #ffffff45;border-radius:8px;padding:10px;font-size:16px;margin-top:6px}
+#home #setup .begin,#tools [aria-pressed=true],#tools [data-demo] {background:#ffa46a;color:#201a16}
+#setup p {margin:18px 0}
+@media(max-width:760px),(max-height:640px){
+  #home {gap:8px;padding:14px 20px}
+  #home h1 {margin:6px 0 10px;font-size:34px}
+  #doors button {padding:9px 12px;margin-top:5px;grid-template-columns:22px 1fr auto}
+  #home #doors small {display:none}
+}
+@media(min-width:761px){.working #side {width:clamp(390px,36vw,490px)}}
+.working #side header {position:static}
+#tools h2 {color:#ffbc8d;margin:8px 0;font-size:14px;letter-spacing:.09em;text-transform:uppercase}
+#tools h3 {font:italic bold 28px Georgia;margin:6px 0}
+#tools .line,#tools .noteEdit {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:10px 0;font-size:13px}
+#tools button:not(:where(#keyDock *)),#tools select,#tools input[type=number] {font-size:13px;min-height:34px;border:1px solid #ffffff22;border-radius:7px;background:#302f34;padding:6px 9px;color:#fff0df}
+#tools button:hover {border-color:#ffa46a}
+#tools .line button {flex:auto}
+#tools button:not(:where(#keyDock *)):disabled {opacity:.42}
+#tools input[type=number] {width:60px;padding:4px}
+#tools [data-rec] {color:#ffa69e;background:#592526}
+#tools progress {width:100%;height:8px;accent-color:#ff9b66}
+#tools .feedback {color:#ffd39d;margin:6px 0 12px;font-weight:600}
+#tools .lanes>div {display:grid;grid-template-columns:36px minmax(0,1fr) 36px 36px;align-items:center;gap:6px;padding:5px;border-radius:9px}
+#tools .lanes select {width:100%}
+#tools .lanes small {display:block;color:#cdc6bc;font-size:11px;margin:2px 0 0 5px}
+#tools .armed {background:#ffab6720;box-shadow:inset 0 0 0 1px #ffad75}
+#tools .armed [data-pick] {color:#251c17;background:#ffab76}
+#tools .lessonPaper {background:#fff6e8;border-radius:9px;margin:12px 0}
+#tools .notes {display:flex;flex-wrap:wrap;gap:5px}
+#tools .notes span {background:#343137;border-radius:6px;padding:5px 8px}
+#tools .notes .hit {background:#215444}
+#tools .notes .goal,#ivories button.target {background:#ffb05f;color:#271a13;box-shadow:inset 0 -4px #d36230}
+#tools .gridNotes {display:grid;grid-template-columns:32px repeat(16,minmax(0,1fr));gap:2px;font:11px/20px monospace}
+#tools .gridNotes button {padding:0;min-height:21px;border:0;border-radius:3px}
+#tools .gridNotes button:nth-child(17n+2),#tools .gridNotes button:nth-child(17n+6),#tools .gridNotes button:nth-child(17n+10),#tools .gridNotes button:nth-child(17n+14) {border-left:2px solid #ae9581}
+#tools .gridNotes .sustain {background:#8e5b3a}
+#tools .gridNotes .cursor {box-shadow:inset 0 0 0 1px #82dcd6}
+#tools .gridNotes .picked,#tools .gridNotes button:hover {outline:2px solid white}
+
+#tools .line select {width:auto}
+#tools .clock label {display:flex;gap:5px;align-items:center}
+#tools .lanes>div>div {position:relative}
+#tools .lanes select {padding-right:92px}
+#tools .lanes small {position:absolute;right:26px;top:7px;pointer-events:none}
+#tools .modes button,#tools .edits button {padding-inline:5px}
+@media(max-width:760px){.working #side{width:100%;height:63dvh}}
+@media(max-width:420px){#tools .lanes small {display:none}#tools .lanes select {padding-right:23px}}
+
+#tools .consoleStrip {background:#1c1c20;position:sticky;top:0;z-index:4;padding-block:1px}
+#tools:has([data-mode="grid"][aria-pressed=true]) #keyDock {display:none}
+#tools #keyDock {margin-bottom:14px}
+#tools #keyDock .hint {margin:6px 0}
+@media(max-height:650px),(max-width:760px){#tools .consoleStrip {position:static}}

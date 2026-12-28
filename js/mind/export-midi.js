@@ -43,3 +43,21 @@ export function midi(song,cast){
   const tracks=[meta,...Array.from(parts.values(),p=>p.events)];
   return Uint8Array.from([...bytes('MThd'),0,0,0,6,0,1,...word(tracks.length),...word(ppq),...tracks.flatMap(t=>track(t,b.t*ppq))]);
 }
+
+// User performances retain their own authorship. Export one full loop per track.
+export function loopMidi({bpm,bars,tracks},library){
+  const us=Math.round(60000000/bpm),end=bars*4*ppq;
+  const parts=[[[0,255,81,3,us>>16,...word(us)],[0,255,88,4,4,2,24,8]]];
+  tracks.forEach(({instrument,notes},i)=>{
+    const info=library[instrument],ch=info.family==='drums'?9:i;
+    const events=[[0,...text(3,info.name)]];
+    if(ch!==9)events.push([0,192+ch,patches[instrument]??info.sound.gm??80]);
+    for(const n of notes){
+      const t=Math.round(n.t*ppq);
+      events.push([t,144+ch,n.m,Math.max(1,Math.round(n.v*127))],
+        [Math.min(end,Math.max(t+1,Math.round((n.t+n.d)*ppq))),128+ch,n.m,0]);
+    }
+    parts.push(events);
+  });
+  return Uint8Array.from([...bytes('MThd'),0,0,0,6,0,1,...word(parts.length),...word(ppq),...parts.flatMap(t=>track(t,end))]);
+}

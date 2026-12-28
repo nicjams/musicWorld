@@ -1,3 +1,5 @@
+import {menu} from './sessions/home.js';
+import {workspace} from './sessions/workspace.js';
 import {gallery} from './gallery.js';
 import {guide} from './guide.js';
 const landing=!location.hash&&!new URLSearchParams(location.search).has('song')&&!new URLSearchParams(location.search).has('v');
@@ -26,10 +28,10 @@ import { HOUSE } from '../data/house.js';
 const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; }, pick = (l) => l[Math.floor(Math.random() * l.length)];
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('musicWorld.public.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('musicWorld.public.' + k, JSON.stringify(v)); } catch { /* a private window */ } } }, ALL = { ...PLAYERS, ...HOUSE };
 const S = { tab: 'band', band: BANDS[0].id, cast: null, mode: 'concert', protocol: 'peak', options: {}, style: 'jam', key: 9, scale: 'mixolydian', tempo: 0, on: true, after: true, speed: 1, art: '', lights: 'auto', names: true, talk: true, typing: true, mine: 'rhodes', ...store.get('settings', {}) }, save = () => store.set('settings', { ...S, sit: undefined });
-let sitting = false;
+let sitting = false,studio=null;
 const home=$('#home');
 document.addEventListener('keydown',e=>{
-  if($('#gallery').open||!home.hidden)e.stopPropagation();
+  if($('#gallery').open||!home.hidden||(studio&&!e.key.startsWith('Arrow')))e.stopPropagation();
 },true);
 function homeScreen(active){
   home.hidden=!active;
@@ -261,10 +263,13 @@ function watch(v) {
   const eyes=sitting&&v==='eyes';
   camera.firstPerson(eyes);
   document.body.classList.toggle('performer',eyes);
-  if(!eyes){S.view=v;save();} for (const b of document.querySelectorAll('#views2 button')) b.setAttribute('aria-pressed', b.dataset.v === v); if (v === 'auto') { camera.follow = true; if (state && show.playing) camera.bar({ ...state, event: null }); else { camera.go('front'); camera.follow = true; } } else if (v&&!eyes) camera.go(v); } for (const b of document.querySelectorAll('#views2 button')) b.onclick = () => watch(b.dataset.v); { const c = $('#stage'); let from = null; const mine = () => { if (camera.eyes || camera.on || S.view) { camera.follow = false; watch(null); } }; c.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; }); c.addEventListener('pointermove', (e) => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 6) { from = null; mine(); } }); addEventListener('pointerup', () => { from = null; }); c.addEventListener('wheel', mine, { passive: true }); $('#views')?.addEventListener('click', mine); addEventListener('keydown', (e) => { if (/^(w|arrowup|arrowdown|arrowleft|arrowright)$/i.test(e.key) && !sitting && !/INPUT|SELECT/.test(e.target.tagName)) mine(); }); }
+  if(!eyes){S.view=v;save();} for (const b of document.querySelectorAll('#views2 button')) b.setAttribute('aria-pressed', b.dataset.v === v); if (v === 'auto') { camera.follow = true; if (state && show.playing) camera.bar({ ...state, event: null }); else { camera.go('front'); camera.follow = true; } } else if (v&&!eyes) camera.go(v); } for (const b of document.querySelectorAll('#views2 button')) b.onclick = () => watch(b.dataset.v); { const c = $('#stage'); let from = null; const mine = () => { if(studio)return; if (camera.eyes || camera.on || S.view) { camera.follow = false; watch(null); } }; c.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; }); c.addEventListener('pointermove', (e) => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 6) { from = null; mine(); } }); addEventListener('pointerup', () => { from = null; }); c.addEventListener('wheel', mine, { passive: true }); $('#views')?.addEventListener('click', mine); addEventListener('keydown', (e) => { if (/^(w|arrowup|arrowdown|arrowleft|arrowright)$/i.test(e.key) && !sitting && !/INPUT|SELECT/.test(e.target.tagName)) mine(); }); }
 
 // ---------------------------------------------------------------- you
-const held = new Map(); const you = new You({ active: () => sitting&&!$('#gallery').open, typing: () => S.typing, on: (m, v) => { sound.live('you', m, v, true); const n = show.playing ? show.heard(m, v) : null, l = show.notes.get('you') || (show.notes.set('you', []), show.notes.get('you')), x = { t: show.now(), d: 9, m, v }; l.push(x); held.set(m, { n, x, t: performance.now() }); you.refresh(); if (n) onNote({ who: 'you', m, v, d: 0.4 }, sound.ctx.currentTime); }, off: (m) => { sound.live('you', m, 0, false); const h = held.get(m); if (!h) return; held.delete(m); you.refresh(); const s = (performance.now() - h.t) / 1000; h.x.d = s; if (h.n) h.n.d = Math.max(0.1, s * (show.bpm || 100) / 60); } });
+const held = new Map(); const you = new You({ active: () => (sitting||!!studio)&&!$('#gallery').open, typing: () => !!studio||S.typing, on: (m, v) => { if(studio)return studio.press(m,v); sound.live('you', m, v, true); const n = show.playing ? show.heard(m, v) : null, l = show.notes.get('you') || (show.notes.set('you', []), show.notes.get('you')), x = { t: show.now(), d: 9, m, v }; l.push(x); held.set(m, { n, x, t: performance.now() }); you.refresh(); if (n) onNote({ who: 'you', m, v, d: 0.4 }, sound.ctx.currentTime); }, off: (m) => { const h = held.get(m); if (!h) return;
+  sound.live(h.id||'you', m, 0, false);
+  if(h.id)studio?.release?.(m);
+   held.delete(m); you.refresh(); const s = (performance.now() - h.t) / 1000; h.x.d = s; if (h.n) h.n.d = Math.max(0.1, s * (show.bpm || 100) / 60); } });
 you.keyboard($('#ivories'),held);
 $('#mine').innerHTML = instruments(S.mine); $('#mine').onchange = (e) => { S.mine = e.target.value; save(); if (sitting) { seat(); if (show.band) show.band.you = { id: 'you', T: { lead: 0.7 }, roles: ['lead'], info: INSTRUMENTS[S.mine] }; } }; $('#sit').onchange = async (e) => { sitting = e.target.checked; if (sitting) await audio(); else for(const m of held.keys())you.off(m); seat(); you.refresh();
   $('#eyes').hidden=$('#followPart').hidden=!sitting;
@@ -276,7 +281,7 @@ for (const k of ['names', 'talk']) { $('#' + k).checked = S[k]; $('#' + k).oncha
 // ---------------------------------------------------------------- pictures and lights
 async function visuals() { try { const [{ Art }, { Director }] = await Promise.all([import('./art/art.js'), import('./art/director.js')]); art = new Art({ THREE: H.THREE, R: H.R, scene: H.scene, venues }); await art.ready; director = new Director({ venues, art }); const L = art.list(), cats = [...new Set(L.map((x) => x.category))]; $('#art').innerHTML = '<option value="">None</option>' + cats.map((c) => `<optgroup label="${esc(c)}">${L.filter((x) => x.category === c).map((x) => `<option value="${x.id}">${esc(x.title)}</option>`).join('')}</optgroup>`).join(''); $('#art').onchange = (e) => paint(e.target.value); paint(S.art); light(S.lights); } catch (e) { console.error(e); $('#artnote').textContent = 'Pictures are not available here. Try reloading this page.'; } }
 function paint(id) { S.art = id || ''; save(); $('#art').value = S.art; const x = art.list().find((y) => y.id === S.art); $('#artnote').textContent = x?.blurb || (S.art === 'auto' ? 'It begins with the music itself and changes with the parts of the piece.' : ''); if (director) director.pictures = S.art === 'auto' ? 'auto' : 'keep'; Promise.resolve(art.show(S.art === 'auto' ? 'roll' : S.art || null)).catch((e) => { console.error(e); $('#artnote').textContent = 'That picture did not load.'; }); } function light(m) { S.lights = m; save(); if (director) director.mode = { auto: 'auto', notes: 'follow the notes', hand: 'by hand' }[m]; for (const b of document.querySelectorAll('#lighting button')) { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', b.dataset.l === m); } } for (const b of document.querySelectorAll('#lighting button')) b.onclick = () => light(b.dataset.l);
-let lastArt = 0; const paintLoop = (ms) => { requestAnimationFrame(paintLoop); const dt = Math.min(0.1, (ms - lastArt) / 1000 || 0.016); lastArt = ms; if (document.hidden) return; try { const b = show.bar(), E = show.energy(); art?.update(dt, { beat: show.beat(), bpm: b?.bpm || 90, energy: E, loud: art.roll?.music?.loud, kick: R.kick(), playing: show.playing, state }); director?.update(dt); camera.update(dt); partGuide.update(sitting); } catch (e) { fail(e); } };
+let lastArt = 0; const paintLoop = (ms) => { requestAnimationFrame(paintLoop); const dt = Math.min(0.1, (ms - lastArt) / 1000 || 0.016); lastArt = ms; if (document.hidden) return; try { const b = show.bar(), E = show.energy(); art?.update(dt, { beat: show.beat(), bpm: b?.bpm || 90, energy: E, loud: art.roll?.music?.loud, kick: R.kick(), playing: show.playing, state }); director?.update(dt); camera.update(dt); partGuide.update(sitting);studio?.tick?.(); } catch (e) { fail(e); } };
 
 // ---------------------------------------------------------------- tabs, and in we go
 function tabTo(t) { S.tab = t; save(); for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', b.dataset.t === t); for (const d of document.querySelectorAll('.tab')) d.classList.toggle('on', d.dataset.t === t); if (t === 'music' && S.mode === 'score') { shelf(); drawPiece(); } } for (const b of document.querySelectorAll('#tabs button')) b.onclick = () => tabTo(b.dataset.t);
@@ -317,27 +322,55 @@ const refreshRooms=gallery(async id=>{
   watch(sitting?'eyes':'auto');
 },()=>stage.world.v);
 refreshRooms();
+const keyParent=$('#keyDock').parentElement,originalHint=$('#midinote').textContent;
+function workshop(active,learning=false){
+  document.body.classList.toggle('working',active);
+  document.body.classList.toggle('performer',learning);
+  $('#workshop').hidden=!active;
+  const dock=$('#keyDock');
+  if(active&&!learning)$('#tools .consoleStrip').after(dock);
+  else (active?$('#inputDock'):keyParent).append(dock);
+  if(!$('#midinote').dataset.midi)$('#midinote').textContent=active?'Play the keys above or type the letters. Z and X shift octaves.':originalHint;
+  you.refresh();
+}
 $('#backHome').onclick=()=>{
-  if(show.playing)stop();
+  if(studio){
+    keyParent.append($('#keyDock'));
+    studio.dispose();studio=null;you.octave=60;workshop(false);seat();drawSet();
+  }
+  if(show.playing||R.on)stop();
   if(sitting)$('#sit').click();
-  homeScreen(true);
-  camera.go('front');
+  homeScreen(true);resetMenu();
 };
 $('#resume').onclick=()=>{enterStudio();watch(S.view||'auto');};
-$('#launch').onclick=async()=>{
-  $('#launch').disabled=true;
-  try{
-    const ready=audio();
-    await Promise.all([ready,stage.world.v.id!=='atrium'?venues.open('atrium'):null]);
+const resetMenu=menu({
+  options:()=>instruments(S.mine),preview:view=>camera.go(view),draft:()=>store.get('loop',null),
+  async run(kind,config){
+    const room=config.room||'atrium';
+    await Promise.all([audio(),stage.world.v.id!==room?venues.open(room):null,artReady]);
     queued=null;
     S.names=S.talk=true;
     $('#names').checked=$('#talk').checked=true;
-    hire(bandOf('atrium'));
-    tabTo('band');enterStudio();watch('auto');
-    await start();
-  }catch(e){console.error(e);enterStudio();say('Press Play to start the session');}
-  finally{$('#launch').disabled=false;}
-};
+    if(art)paint(kind==='watch'?'roll':'');
+    light('auto');
+    if(kind==='learn'||kind==='record'){
+      studio=await workspace({stage,sound,show,camera,cam:H.cam,you,held,options:instruments,tags,voices},kind,config);
+      workshop(true,kind==='learn');
+      $('#bill').textContent=kind==='learn'?INSTRUMENTS[config.instrument].name:'Loop studio · Glass Garden';
+      enterStudio();return;
+    }
+    hire(config.item||bandOf(room));
+    if(kind==='perform'){
+      S.mine=config.instrument;$('#mine').value=S.mine;
+      S.typing=$('#typing').checked=true;
+      you.octave=INSTRUMENTS[S.mine].family==='drums'||INSTRUMENTS[S.mine].roles.includes('bass')?36:60;
+      $('#sit').checked=true;
+      await $('#sit').onchange({target:$('#sit')});
+      tabTo('you');
+    }else{tabTo('band');watch('auto');}
+    enterStudio();await start();
+  }
+});
 highlightRoom();
 venues.on('venue', () => { highlightRoom(); stage.enter(); seat(); refreshRooms(); if(camera.eyes||S.view)watch(camera.eyes?'eyes':S.view); }); stage.enter();
 if(S.mode==='concert'&&!SETS[S.band])S.mode='jam';
@@ -346,7 +379,7 @@ if(linked){
   const clean=new URL(location.href);clean.searchParams.delete('song');history.replaceState(null,'',clean);
   choose(linked);
 } else if(S.mode==='original'&&!S.cast?.length){tabTo('music');choose(selected);}
-else if (S.cast?.length && S.cast.every(([id]) => ALL[id])) call(S.cast, { keep: true }); else hire(bandOf(stage.world.v.id) || bandOf(S.band) || BANDS[0]); drawMusic(); if (S.mode === 'score') shelf(); visuals(); requestAnimationFrame(paintLoop); watch(S.view === undefined ? 'auto' : S.view);
+else if (S.cast?.length && S.cast.every(([id]) => ALL[id])) call(S.cast, { keep: true }); else hire(bandOf(stage.world.v.id) || bandOf(S.band) || BANDS[0]); drawMusic(); if (S.mode === 'score') shelf(); const artReady=visuals(); requestAnimationFrame(paintLoop); watch(S.view === undefined ? 'auto' : S.view);
 window.world = { S, app, camera, show, stage, sound, get art() { return art; }, get director() { return director; }, get band() { return show.band; }, get cast() { return cast; }, start, stop, call, hire, play, openPiece, say, seat, get score() { return score; } }; document.body.classList.add('ready');
 
 if(landing){homeScreen(true);camera.go('front');}

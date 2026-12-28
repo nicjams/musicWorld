@@ -1,6 +1,14 @@
 # Music World
 
-[Open Music World](https://nicjams.github.io/musicWorld/) and press **Play Glass Garden** for the featured live set. Choose a session under Band, click a player for a solo, or use You to sit in on computer keys or MIDI. Use Room to take the same band to another stage. The Music tab offers 19 improvisation protocols and a public-domain score shelf. Dropped files are parsed in the browser.
+[Open Music World](https://nicjams.github.io/musicWorld/) and choose a starting point.
+
+- **Take a tour** walks through the four modes.
+- **Watch a performance** starts Glass Garden with a projection driven by the band’s notes.
+- **Learning studio** teaches a songbook theme one bar at a time. Hear a slowed demonstration and play the notes in order. On percussion, practice the rhythm with drum sounds.
+- **Performance session** lets you choose an instrument, band and room. Play the on-screen keys, type the letters or connect a MIDI keyboard.
+- **Recording session** layers up to six tracks in a 1, 2, 4 or 8 bar loop. Live order gives four count-in beats and one pass per track. Walk around with the arrow keys or touch joystick to select a nearby instrument. In the MIDI editor each column is a sixteenth note. Select a note to adjust its length or velocity. The browser stores one project locally. Export MIDI before replacing it or clearing browser data.
+
+Choose a session under Band, click a player for a solo, or use You to sit in on computer keys or MIDI. Use Room to take the same band to another stage. The Music tab offers 19 improvisation protocols and a public-domain score shelf. Dropped files are parsed in the browser.
 
 | Session | Ensemble | Space |
 | --- | --- | --- |

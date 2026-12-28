@@ -43,6 +43,15 @@ export class Stage {
   /** Where everybody stands (plot.js), each at the height of the floor there: some stages have steps. */
   places(list) {
     const R = this.room, key = R.id + list.map((p) => p.id + p.instrument).join(); if (this.last?.key === key) return this.last.at; const S = R.scale, floor = (x, z) => this.world.k.ground?.(x, z, R.y + 0.7 * S), on = new Map();
+    if(list[0]?.station){
+      const at=new Map();
+      const n=list.length;
+      list.forEach((p,i)=>{
+        const angle=(i-(n-1)/2)*Math.min(.72,Math.PI/Math.max(1,n-1));
+        at.set(p.id,{x:3.4*Math.sin(angle),y:R.y,z:.1-3.4*Math.cos(angle),face:-angle});
+      });
+      this.last={key,at};return at;
+    }
     // Reserve the front of the stage for the visitor looking back at the ensemble.
     const visitor=list.some(p=>p.id==='you');
     const reserve=visitor?Math.min(1.2,(R.z0-R.z1)/S*.23):0;

@@ -191,7 +191,12 @@ export class Host {
   constructor(engine) { this.e = engine; this.q = []; this.quiet = 0; this.l = new Float32Array(N); this.r = new Float32Array(N); this.peak = 0; }
   push(ev) { const q = this.q; let i = q.length; while (i && q[i - 1].t > ev.t) i--; q.splice(i, 0, ev); }
   /** Forget what is still to come and let go of all keys. */
-  flush() { this.q.length = 0; this.e.release(); }
+  flush() {
+    // An immediate patch can still be queued when Stop arrives before the first render.
+    for (const event of this.q) if (event.k === 'load' && event.t === 0) this.apply(event);
+    this.q.length = 0;
+    this.e.release();
+  }
   apply(ev) {
     const e = this.e; this.quiet = 0;
     if (ev.k === 'on') e.on(ev.n, ev.v); else if (ev.k === 'off') e.off(ev.n); else if (ev.k === 'touch') e.touch?.(ev.n, ev.pitch, ev.y, ev.z); else if (ev.k === 'ctl') e.control(ev.c, ev.v); else if (ev.k === 'set') e.set(ev.path, ev.v); else if (ev.k === 'load') e.load(ev.p);
