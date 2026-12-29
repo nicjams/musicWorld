@@ -98,31 +98,18 @@ function contact(body){
 }
 
 export function garden(k,calm){
-  // Previous room builds do not expose the window. Check before changing any materials.
-  if(!k.gardenView?.material||!k.u?.uDay||!k.u.uT)return null;
+  // Previous room builds do not have the glazing. Check before changing any materials.
+  if(!k.garden||!k.u?.uDay||!k.u.uT||!k.mats)return null;
   const day=k.u.uDay, undo=[],originalAmb=k.amb,originalKey=k.key;
   k.amb={sky:'#fff0ce',ground:'#be8775',dark:.44,lit:1.06};
   k.key={...k.key,E:2.35,color:'#ffd19b',source:[-2.37,3.06,-4.36]};
   const atmosphere=air(day,k.u.uT,calm);
   k.group.add(atmosphere);
   for(const [label,material] of k.mats){
-    const kind=label.startsWith('wood#')?'wood':label==='plain#4f2830'?'rug':
+    const kind=/^(wood|grain)#/.test(label)?'wood':label==='plain#4f2830'?'rug':
       label.startsWith('plaster#')?'plaster':null;
     if(kind)undo.push(shade(material,kind,day));
   }
-  const sky=k.gardenView.material;
-  const original=sky.onBeforeCompile;
-  sky.onBeforeCompile=s=>{
-    s.uniforms.ggDay=day;
-    s.fragmentShader='uniform float ggDay;\n'+s.fragmentShader.replace('#include <map_fragment>',`
-      #include <map_fragment>
-      float radius=length((vMapUv-vec2(.195,.761))*vec2(2.16,1.));
-      float glow=exp(-5.1*radius);
-      diffuseColor.rgb*=mix(vec3(.045,.081,.155),vec3(.94,1.,1.02),ggDay);
-      diffuseColor.rgb+=vec3(1.,.65,.26)*ggDay*(1.4*glow+2.*(1.-smoothstep(.046,.051,radius)));
-    `);
-  };
-  sky.needsUpdate=true;
   return {
     apply(fig){
       const restore=dress(fig,day);
@@ -140,7 +127,6 @@ export function garden(k,calm){
     },
     dispose(){
       for(const revert of undo)revert();
-      sky.onBeforeCompile=original;sky.needsUpdate=true;
       k.amb=originalAmb;k.key=originalKey;
       k.group.remove(atmosphere);
       for(const o of atmosphere.children){o.geometry.dispose();o.material.dispose();}

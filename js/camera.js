@@ -18,6 +18,9 @@ export class Camera {
       return { p: group.localToWorld(V(0, height + 1.82 * distance, -0.08 + 0.95 * distance)),
         look: group.localToWorld(V(0, height, -0.08)), fov: 50, drift: V() };
     }
+    // A room can fix a shot itself, where something in it would hide the band.
+    const own=this.stage.world.v.shots?.[name];
+    if(own)return {p:V(...own.p),look:V(...own.look),fov:own.fov,drift:V(...own.drift)};
     if(this.stage.world.v.group==='wild'){
       if(name==='front')return {p:V(0,1.68,5.55),look:V(0,R.id==='meadow'?1.12:1.3,-2.15),fov:58,drift:V(.18,0,0)};
       if(name==='wide')return {p:V(3.4*side,3.1,11.5),look:V(0,1.7,-3),fov:54,drift:V(-1.2*side,.15,-.6)};

@@ -39,7 +39,7 @@ The land, plants, water and sky are drawn by `venues/js/wild.js`. A new place su
 
 | Session | Ensemble | Space |
 | --- | --- | --- |
-| [Glass Garden](https://nicjams.github.io/musicWorld/#atrium) | Neo-soul | Tall windows and hillside greenery inspired by [FKJ’s home sessions](https://hypebeast.com/2020/9/fkj-ylang-ylang-ep-live-session-video-stream) |
+| [Glass Garden](https://nicjams.github.io/musicWorld/#atrium) | Neo-soul | Glass on three sides, looking past a terrace and a pond to jungle cliffs and waterfalls, inspired by [FKJ’s home sessions](https://hypebeast.com/2020/9/fkj-ylang-ylang-ep-live-session-video-stream) |
 | [Room 24](https://nicjams.github.io/musicWorld/#lockout) | Garage rock | A stage and drum riser based on [Secret Studios SF](https://www.secretstudios.com/by-the-hour) |
 | [Ribbon Sound](https://nicjams.github.io/musicWorld/#ribbon) | Jazz | Close tracking room with tape and console |
 | [Alder Hall](https://nicjams.github.io/musicWorld/#scoring) | Chamber | High ceilings, wood reflectors and stereo microphones |
@@ -48,7 +48,9 @@ The spaces are original interpretations. All performers are fictional. The impro
 
 ## Glass Garden lighting
 
-In Glass Garden, use **Room → Glass Garden shaders** to compare the new lighting and materials with the original scene. The preference is saved in this browser. **House lights** fades the daylight, window reflections and drifting dust. Reduced-motion mode freezes the dust and disables string vibration.
+In Glass Garden, use **Room → Glass Garden shaders** to compare the new lighting and materials with the original scene. The preference is saved in this browser. **House lights** fades the daylight, inside and out: at the low end the lanterns and fireflies come on. Reduced-motion mode freezes the dust and disables string vibration.
+
+The view outside is a real landscape, so it shifts as you move: `venues/js/venues/hillside.js` makes the garden on its ledge and `gorge.js` the cliffs, waterfalls and mist across the valley. The door on the left stands open: walk out to the terrace, round the pond and up to the edge. Projections float on the glass instead of hanging on a cloth.
 
 The GLSL additions in `js/glass/` extend the existing Three.js materials. The electric guitar, bass and fretless bass use screen-space strings driven by the fingering engine. The original materials and solid strings return when the switch is off or the band moves to another venue. The light shafts and window reflections are approximations. On slower devices, use adaptive detail or switch off the shaders.
 

@@ -495,6 +495,25 @@ export function canes(k,list,{tone='#7f9a45',leaf:lt='#7fa83f',seed=4}={}){
   const tops=new T.Mesh(geometry({position:[P2,3],normal:[N2,3],color:[C2,3],uv:[U2,2],aSway:[S2,2]},I2),living(k,{map,vertexColors:true,cut:256,fill:.12,through:.9,name:'canetop',head,place}));
   tops.customDepthMaterial=shadowOf(map);for(const o of [stems,tops]){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;loose(o);k.put(o);}
 }
+/** Palms: [x, y, z, height, lean direction]. A ringed trunk that leans, and long fronds that arch over and hang. */
+export function palms(k,list,{tone='#5f8f35',bark='bark#8a7860',seed=9,through=.85,fronds=17}={}){
+  const r=rng(seed),pos=[],nor=[],col=[],uv=[],sway=[],idx=[],c=new T.Color();
+  for(const [x,y,z,h,dir=r()*TAU] of list){
+    const lean=h*(.1+.12*r()),tx=x+Math.cos(dir)*lean,tz=z+Math.sin(dir)*lean,top=y+h,phase=r()*9;
+    if(h>1.2)limb(k,bark,[[x,y-.2,z],[x+Math.cos(dir)*lean*.18,y+h*.35,z+Math.sin(dir)*lean*.18],[x+Math.cos(dir)*lean*.55,y+h*.72,z+Math.sin(dir)*lean*.55],[tx,top,tz]],.075+.011*h,.06+.006*h,9,.1);
+    for(let i=0;i<fronds;i++){
+      const a=i*2.4+r()*.4,age=i/(fronds-1),l=(1.55+.17*h)*(.8+.35*r()),lift=1.15-1.35*age,w=l*.17,b=pos.length/3,ca=Math.cos(a),sa=Math.sin(a),n=9;
+      c.set(tone).multiplyScalar((.72+.5*r())*(1-.18*age));if(age>.9&&r()<.5)c.lerp(new T.Color('#a08a4a'),.6);
+      for(let j=0;j<=n;j++){const t=j/n,d=l*(Math.sin(t*1.35)/1.35)*(1-.12*lift),hh=l*(lift*t*.72-t*t*(.46+.42*age)),q=.5+.55*t;
+        for(const e of [-1,0,1]){const ww=w*Math.min(1,.25+t*5)*(1-.35*t*t);
+          pos.push(tx+ca*d-sa*ww*e,top+hh-(e?ww*(.42+.5*age):0),tz+sa*d+ca*ww*e);nor.push(ca*.35-sa*e*.45,.85,sa*.35+ca*e*.45);col.push(c.r*q,c.g*q,c.b*q);uv.push(e/2+.5,t);sway.push(t*t*l,phase+i);}
+        if(j){const q2=b+3*j;for(const s of [0,1])idx.push(q2+s-3,q2+s-2,q2+s,q2+s,q2+s-2,q2+s+1);}}
+    }
+  }
+  const map=art(k,'frond'),o=new T.Mesh(geometry({position:[pos,3],normal:[nor,3],color:[col,3],uv:[uv,2],aSway:[sway,2]},idx),
+    living(k,{map,vertexColors:true,cut:128,through,name:'palm',head:'attribute vec2 aSway;\n',place:'transformed.y+=.05*aSway.x*sin(uT*1.1+aSway.y)*uBreeze; transformed.xz+=breeze(position.xz*.5+aSway.y)*aSway.x*.07;'}));
+  o.customDepthMaterial=shadowOf(map);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;loose(o);return k.put(o);
+}
 /** Things that fly in circles: [x, y, z, radius, span, colour]. */
 export function birds(k,list){
   const pos=[],idx=[];for(const s of [-1,1]){const b=pos.length/3;pos.push(0,0,.16, 0,0,-.12, s*.5,.0,.1, s*.46,0,-.07, s*1,0,-.08);idx.push(b,b+1,b+2,b+2,b+1,b+3,b+2,b+3,b+4);}
