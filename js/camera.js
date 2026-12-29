@@ -49,9 +49,33 @@ export class Camera {
   }
   firstPerson(active){
     this.eyes=active;
+    if(!active)this.kitFrame=null;
     const body=this.stage.figures.get('you')?.fig.body;
-    if(body)this.torso(body,!active);
+    if(body){
+      this.torso(body,!active);
+      if(!active)body.group.visible=true;
+    }
     if(active)this.follow=false;
+  }
+  kitEyes(fig){
+    const {cam}=this.H, aspect=this.stage.camera?.aspect||1;
+    const {group,prop}=fig;
+    // Fit the playable surfaces once per layout. Moving cymbals must not shake the camera.
+    if(this.kitFrame?.prop!==prop||this.kitFrame.aspect!==aspect||
+       !this.kitFrame.matrix.equals(group.matrixWorld)){
+      group.updateWorldMatrix(true,true);
+      const bounds=new THREE.Box3();
+      for(const target of prop.targets)bounds.expandByObject(target);
+      const center=bounds.getCenter(V()),half=bounds.getSize(V()).multiplyScalar(.5);
+      const pitch=.83,back=V(0,Math.sin(pitch),Math.cos(pitch));
+      const fov=75,tan=Math.tan(THREE.MathUtils.degToRad(fov/2));
+      // Allow for the nearest edge of the kit as well as its projected width and height.
+      const depth=half.dot(back),height=half.y*back.z+half.z*back.y;
+      const distance=depth+Math.max(height,half.x/aspect)/(tan*.88);
+      this.kitFrame={prop,aspect,matrix:group.matrixWorld.clone(),p:center.addScaledVector(back,distance),pitch,fov};
+    }
+    cam.go=null;cam.fly=true;cam.p.copy(this.kitFrame.p);
+    cam.yaw=0;cam.pitch=-this.kitFrame.pitch;cam.fov=this.kitFrame.fov;
   }
   instrument(){
     const f=this.stage.figures.get('you');
@@ -59,6 +83,11 @@ export class Camera {
     const body=f.fig.body;
     this.torso(body,false);
     const info=this.stage.list.find(p=>p.id==='you')?.info;
+    if(info?.sound.drums&&f.fig.prop?.targets?.length){
+      // The wider view exposes disconnected limbs when only the torso is hidden.
+      body.group.visible=false;
+      return this.kitEyes(f.fig);
+    }
     const seated=info?.sit,close=['strings','bowed','brass','winds'].includes(info?.family);
     const eye=body.group.localToWorld(V(0,seated?1.22:1.63,close?-.07:.028));
     const cam=this.H.cam;

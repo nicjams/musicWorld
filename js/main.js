@@ -339,10 +339,11 @@ function watch(v) {
 
 // ---------------------------------------------------------------- you
 const held = new Map();
-const drumMode = () => sitting && INSTRUMENTS[S.mine].sound.drums ? S.mine : null;
+const drumMode = () => studio ? studio.lessonKit : sitting && INSTRUMENTS[S.mine].sound.drums ? S.mine : null;
 const drums = drumInput(stage, drumMode, hitDrum);
 function hitDrum(m, v = 0.85) {
   if (!drumMode() || !sound.ctx) return;
+  if (studio) return studio.press(m,v);
   const x = { t: show.now(), d: 0.12, m, v, drum: true };
   const notes = (show.notes.get('you') || []).filter(n => n.t + n.d > x.t - 2.2);
   notes.push(x);
@@ -438,7 +439,8 @@ function workshop(active,learning=false){
   const dock=$('#keyDock');
   if(active&&!learning)$('#tools .consoleStrip').after(dock);
   else (active?$('#inputDock'):keyParent).append(dock);
-  if(!$('#midinote').dataset.midi)$('#midinote').textContent=active?'Play the keys above or type the letters. Z and X shift octaves.':originalHint;
+  drums.update();
+  if(!$('#midinote').dataset.midi)$('#midinote').textContent=studio?.lessonKit?'Play the kit, tap a pad or type its letter.':active?'Play the keys above or type the letters. Z and X shift octaves.':originalHint;
   controls.update(); you.refresh();
 }
 $('#backHome').onclick=()=>{
@@ -462,7 +464,7 @@ const resetMenu=menu({
     if(art)paint(kind==='watch'&&!isPlace(room)?'roll':'');
     light('auto');
     if(kind==='learn'||kind==='record'){
-      studio=await workspace({stage,sound,show,camera,cam:H.cam,you,held,options:instruments,tags,voices},kind,config);
+      studio=await workspace({stage,sound,show,camera,cam:H.cam,you,drums,held,options:instruments,tags,voices},kind,config);
       workshop(true,kind==='learn');
       $('#bill').textContent=kind==='learn'?INSTRUMENTS[config.instrument].name:'Loop studio · Glass Garden';
       enterStudio();return;

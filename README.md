@@ -4,7 +4,7 @@
 
 - **Take a tour** walks through the four modes.
 - **Watch a performance** starts Glass Garden with a projection driven by the band’s notes.
-- **Learning studio** teaches a songbook theme one bar at a time. Listen once, count in for one measure, then play along with the click. Each note is graded by pitch and onset timing at the selected speed. On percussion, practice the rhythm with drum sounds.
+- **Learning studio** teaches a songbook theme one bar at a time. The metronome plays through the demonstration, the one-measure count-in and your turn. Each note is graded by pitch and onset timing at the selected speed. A clean take advances automatically. Otherwise the same bar repeats. On drums, use the labeled pads or click the kit directly.
 - **Performance session** lets you choose an instrument, band and room. Play the on-screen keys, type the letters or connect a MIDI keyboard.
 - **Recording session** layers up to six tracks in a 1, 2, 4 or 8 bar loop. Live order gives four count-in beats and one pass per track. Walk around with the arrow keys or touch joystick to select a nearby instrument. In the MIDI editor each column is a sixteenth note. Select a note to adjust its length or velocity. The browser stores one project locally. Export MIDI before replacing it or clearing browser data.
 

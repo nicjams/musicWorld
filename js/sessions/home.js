@@ -38,7 +38,7 @@ export function menu({run,options,preview,draft}){
     screen(`<h1>${title}</h1><label>Instrument<select data-inst>${options()}</select></label>
       <label>${learn?'Song':'Band'}<select data-item>${songs}</select></label>
       ${learn?'':'<label>Venue<select data-room-choice>'+[...studios,...WILD].map(v=>'<option value="'+v.id+'">'+v.name+'</option>').join('')+'</select></label>'}
-      <p>${learn?'Listen once, then count along with the clicks. Play the bar in time on screen, with letter keys or with MIDI.':'You’ll start on stage looking down at your instrument. Use the You tab to follow a part or connect MIDI.'}</p>
+      <p>${learn?'Listen to the bar with the click, then count in for one measure. Play the bar in time on screen, with letter keys or with MIDI. Get it right to move on, or the bar repeats.':'You’ll start on stage looking down at your instrument. Use the You tab to follow a part or connect MIDI.'}</p>
       <button class="begin">${learn?'Start learning':'Join the band'} ↗</button>`);
     if(!learn)$('[data-item]').onchange=e=>{
       const room=list[+e.target.value].id;

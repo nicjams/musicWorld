@@ -58,14 +58,14 @@ console.log('Rhodes plays after an immediate session reset');
   let clock=0;
   const session=lesson({root,library:INSTRUMENTS,now:()=>clock,keyboard(){},hush(){},
     play:(_,n,t,sec)=>demo.push({n,t,sec}),click:(t,strong)=>clicks.push({t,strong})},song,instrument);
-  const beats=clicks.length/2,sec=60/song.bpm/.75;
+  const beats=clicks.length/3,sec=60/song.bpm/.75;
   assert.equal(demo.length,lessonBars(song,INSTRUMENTS[instrument])[0].notes.length);
   assert(demo.length>1&&beats>=2);
   for(const [i,c] of clicks.entries()){
     assert(Math.abs(c.t-clicks[0].t-i*sec)<1e-7);
     assert.equal(c.strong,i%beats===0);
   }
-  const turn=()=>clicks[beats].t;
+  const turn=()=>clicks[2*beats].t;
   function finish(){
     clock=turn()+beats*demo[0].sec+.01;
     session.tick();
@@ -73,9 +73,15 @@ console.log('Rhodes plays after an immediate session reset');
   }
   function retry(){
     clicks.length=demo.length=0;
-    fields['[data-demo]'].onclick();
+    clock+=1.6;
+    session.tick();
+    assert.match(fields['[data-bar]'].textContent,/^1 \//);
+    assert(demo.length);
   }
+  assert(Math.abs(demo[0].t-demo[0].n.t*sec-clicks[0].t)<1e-7);
   clock=clicks[0].t;session.tick();
+  assert.match(fields[".feedback"].textContent,/Listen/);
+  clock=clicks[beats].t;session.tick();
   assert.match(fields['.feedback'].textContent,/Count in/);
   for(const {n} of demo)session.press(n.m);
   assert.equal(finish(),0);
@@ -106,5 +112,12 @@ console.log('Rhodes plays after an immediate session reset');
   }
   assert.equal(finish(),1);
   assert.match(fields['.feedback'].textContent,/Bar complete/);
+  clock+=1.6;
+  session.tick();
+  assert.match(fields['[data-bar]'].textContent,/^2 \//);
+  fields['[data-demo]'].onclick();
+  clock+=100;
+  session.tick();
+  assert.match(fields['.feedback'].textContent,/Stopped/);
   session.dispose();
 }

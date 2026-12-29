@@ -376,6 +376,9 @@
 #playKeys button.lit { background:var(--sky); color:#16151b; box-shadow:0 0 18px #64bcf9; }
 #playHelp {line-height:1.45}
 #drumPads::before {content:none}
+#drumPads button.target,#kitKeys button.target {background:var(--sky);color:var(--sky-ink);outline:2px solid var(--sky-light)}
+#drumPads .target kbd {background:var(--sky-ink)}
+#inputDock #drumPads button {min-height:36px}
 #playKeys i { position:absolute; top:0; left:0; height:1px; background:#ffffffc0; transform-origin:left; box-shadow:0 0 2px #000; }
 #playKeys i.lit { background:var(--sky); height:2px; }
 #playKeys .mapped { z-index:1; border-radius:4px; line-height:1; }

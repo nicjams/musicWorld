@@ -33,7 +33,7 @@ export function lesson(api,song,instrument){
     <div class="notes"></div><p class="feedback" role="status"></p>
     <div class="line"><button data-demo>Stop</button>
     <select aria-label="Practice speed"><option value=".5">50%</option><option value=".75" selected>75%</option><option value="1">100%</option></select></div>
-    <label class="tick"><input type="checkbox" data-test>Hide keyboard hints</label>`;
+    <label class="tick"><input type="checkbox" data-test>Hide playing hints</label>`;
   const get=s=>root.querySelector(s);
   get('h3').textContent=song.title;
   const feedback=get('.feedback'),button=get('[data-demo]');
@@ -49,7 +49,7 @@ export function lesson(api,song,instrument){
     button.textContent='Stop';
     get('svg').innerHTML=notation(notes,beats,drums?'roll':'staff');
     for(const n of notes)play(0,n,demo+n.t*sec,sec);
-    for(let i=0;i<2*beats;i++)api.click(count+i*sec,i%beats===0);
+    for(let i=0;i<3*beats;i++)api.click(demo+i*sec,i%beats===0);
     update(now());
   }
   function stop(message){
@@ -60,6 +60,13 @@ export function lesson(api,song,instrument){
   }
   function update(time,m){
     if(!round)return;
+    if(round.resumeAt!==undefined){
+      if(time>=round.resumeAt){
+        index=round.nextIndex;
+        start();
+      }
+      return;
+    }
     const {count,turn,sec,end,targets}=round;
     const done=time>=end;
     // Assign each attack to its closest onset, even if that slot was already played.
@@ -90,7 +97,15 @@ export function lesson(api,song,instrument){
       get('progress').value=complete.size;
       const score=targets.length?hits+' / '+targets.length+' on time':'Rest';
       const extra=round.extra?' · '+round.extra+' extra':'';
-      stop(score+extra+' · '+(passed?(complete.size===bars.length?'Theme complete!':'Bar complete!'):'Try again'));
+      const result=score+extra+' · ';
+      if(passed&&index===bars.length-1){
+        stop(result+(complete.size===bars.length?'Theme complete!':'Last bar complete!'));
+        return;
+      }
+      keyboard(null);
+      round.nextIndex=passed?index+1:index;
+      round.resumeAt=time+1.5;
+      feedback.textContent=result+(passed?'Bar complete! Next bar coming up':'Repeating this bar');
       return;
     }
     const key=keyboard(time>=count?next?.m:null,!exam);

@@ -3,8 +3,9 @@ import {recorder} from './recorder.js';
 import {lesson} from './lesson.js';
 import {INSTRUMENTS as library} from '../instruments.js';
 
-export async function workspace({stage,sound,show,camera,cam,you,held,options,tags,voices},kind,config){
+export async function workspace({stage,sound,show,camera,cam,you,drums,held,options,tags,voices},kind,config){
   const $=s=>document.querySelector(s),root=$('#tools'),learning=kind==='learn';
+  const lessonKit=learning&&library[config.instrument].sound.drums?config.instrument:null;
   const now=()=>sound.ctx.currentTime;
   const clicks=new Set();
   function hush(){
@@ -20,6 +21,7 @@ export async function workspace({stage,sound,show,camera,cam,you,held,options,ta
     return x;
   }
   function keyboard(m,hint=true,force=false){
+    if(lessonKit)return drums.hint(m,hint);
     if(m!=null&&(force||m<you.octave||m>=you.octave+18))you.octave=Math.floor(m/12)*12;
     you.refresh();
     const keys=$('#ivories').children;
@@ -77,12 +79,20 @@ export async function workspace({stage,sound,show,camera,cam,you,held,options,ta
   }
   const session=learning?lesson(api,config.item,config.instrument):recorder(api,config.project||newProject(),config.mode);
   return {
+    lessonKit,
     instrument: () => stage.list[session.current()]?.instrument,
     tick:session.tick,
     press(m,v){
       const i=session.current();
       if(i<0)return;
       const id=stage.list[i].id;
+      if(lessonKit){
+        const time=now();
+        session.press(m,v);
+        api.play(i,{m,v,drum:true,d:.12},time,1);
+        drums.flash(m);
+        return;
+      }
       sound.live(id,m,v,true);
       held.set(m,{id,x:animate(id,{m,v},now(),9),t:performance.now()});
       session.press(m,v);you.refresh();

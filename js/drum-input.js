@@ -13,8 +13,15 @@ export function drumInput(stage, instrument, hit) {
   const box = document.querySelector('#drumPads'), typing = document.querySelector('#typingText');
   const buttons = new Map(), layer = document.querySelector('#kitKeys');
   const labels = new Map(), groups = new Map(), lit = new Map();
-  const point = new Vector3(), glow = new Color(0xff9d29);
-  let current;
+  const point = new Vector3(), glow = new Color(0x62bcff);
+  let current, goal;
+  function hint(m,show=true){
+    goal=show?m:null;
+    for(const keys of [buttons,labels]){
+      for(const [note,key] of keys)key.classList.toggle('target',note===goal);
+    }
+    return buttons.get(m)?.firstChild.textContent;
+  }
 
   function build(prop) {
     current = prop;
@@ -39,6 +46,7 @@ export function drumInput(stage, instrument, hit) {
       key.onpointerdown = pad.onpointerdown;
       key.onclick = pad.onclick;
       item.group.append(key);
+      key.classList.toggle('target',m===goal);
       labels.set(m, key);
     }
     for (const { group } of groups.values()) if (group.childElementCount) layer.append(group);
@@ -94,7 +102,7 @@ export function drumInput(stage, instrument, hit) {
       const target = groups.get(current.plays.get(m))?.target;
       const key = labels.get(m) || labels.get(target?.userData.drumNote);
       key?.getAnimations().forEach(a => a.cancel());
-      key?.animate([{ background: '#ffcc62', color: '#231600', boxShadow: '0 0 18px 5px #ffac35' }, {}], 340);
+      key?.animate([{ background: '#a1f5d6', color: '#231600', boxShadow: '0 0 18px 5px #85ceff' }, {}], 340);
       target?.traverse(o => {
         for (const mat of [o.material].flat()) {
           if (!mat?.emissive || mat.userData.shared) continue;
@@ -103,7 +111,7 @@ export function drumInput(stage, instrument, hit) {
         }
       });
     }
-    buttons.get(m)?.animate([{background:'#ffbe65',color:'#171717'},{}], 230);
+    buttons.get(m)?.animate([{background:'#a1f5d6',color:'#171717'},{}], 230);
   }
   const ray = new Raycaster();
   function pick(e) {
@@ -111,7 +119,10 @@ export function drumInput(stage, instrument, hit) {
     if (!targets?.length || !stage.camera) return;
     const r = e.currentTarget.getBoundingClientRect();
     ray.setFromCamera({ x: 2 * (e.clientX - r.left) / r.width - 1, y: 1 - 2 * (e.clientY - r.top) / r.height }, stage.camera);
-    return ray.intersectObjects(targets, true)[0]?.object.userData.drumNote;
+    const note=ray.intersectObjects(targets,true)[0]?.object.userData.drumNote;
+    // Some kit pieces have several articulations. A direct tap plays the lit one.
+    if(note!=null&&goal!=null&&current?.plays.get(goal)&&current.plays.get(goal)===current.plays.get(note))return goal;
+    return note;
   }
   let struck = false;
   canvas.addEventListener('pointerdown', e => {
@@ -127,5 +138,5 @@ export function drumInput(stage, instrument, hit) {
     const b = buttons.get(m);
     canvas.title = b ? b.firstChild.textContent + ' · ' + b.title : m != null ? 'MIDI ' + m : '';
   });
-  return { update, draw, flash, struck: () => struck, keys: () => maps[instrument()] };
+  return { update, draw, flash, hint, struck: () => struck, keys: () => maps[instrument()] };
 }
