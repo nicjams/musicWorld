@@ -22,6 +22,7 @@ export async function make({ body, group, instrument, seed }) {
   const viola = instrument === 'viola', { fiddle, N, bow, hair } = await models(viola), held = new Held(group, fiddle), L = new Grip(body, 'L'), R = new Grip(body, 'R'), size = N.L / 0.328;
   const geo = bowedNeck(4, (s, y) => turned(N.stringAt(s, N.bridgeX - y), N), (s, f) => turned(N.press(s, f), N), (f) => N.bridgeX - N.along(f), 0.005), score = new Score({ open: N.open, top: 24, fing: [1, 2, 2, 3, 3, 4], bowed: true, home: 2, loose: 0.3, stay: 0.4 }), strokes = new Bowing(hair, (viola ? 0.8 : 0.88) - 2.4 * Math.max(0, 1 - body.k)); fiddle.add(bow);
   return {
+    notePoint: m => score.notePoint(m,held,geo),
     hands: [L, R],
     play(dt, perf) {
       const g = perf.gesture, { now } = perf, up = swell(g, 'raise'), rests = !perf.notes.some((n) => n.t + n.d > now - 1.2 && n.t < now + 1.1) ? 1 : 0; stance(body, perf, seed, { lean: perf.lead ? 0.05 : 0.02, side: 0.02, foot: null, twist: -0.12, turn: 0.6 }); score.read(perf); const b = strokes.read(score, perf).at(now), h = fretting(score, now, { rest: [0, 2, 3.4, 5], hover: 0.0085 });

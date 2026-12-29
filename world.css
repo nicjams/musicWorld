@@ -336,3 +336,47 @@
 #home #extras #openWild {color:#b4ebbf}
 @media(max-width:700px){#home #extras button {font-size:12px}#extras{gap:8px}}
 @media(max-width:370px){#home #extras button {font-size:11px}}
+
+#tags div { text-align:center; }
+#tags .roll { display:block; width:126px; margin:0 auto 3px; padding:3px 5px 4px; box-sizing:content-box; border-radius:8px; background:rgba(10,12,19,.87); box-shadow:0 1px 5px #0004; }
+#tags .roll span { display:block; font:600 12px/16px Inter, sans-serif; white-space:normal; }
+#tags .roll canvas { height:28px; width:126px; background:repeating-linear-gradient(to bottom, #ffffff18 0 1px, transparent 1px 9px); }
+#tags .roll { border:0; pointer-events:auto; color:white; cursor:pointer; }
+#tags .roll:is(:hover,:focus-visible) { outline:2px solid var(--c); }
+#tags .roll canvas { cursor:inherit; pointer-events:none; }
+#tags .roll[data-mode=ember], #tags .roll[data-mode=ocean] { width:min(240px,75vw); }
+#tags .roll:is([data-mode=ember],[data-mode=ocean]) canvas { height:auto; width:100%; }
+#tags .roll[data-mode=drums] { width:min(318px,80vw); }
+#tags .roll[data-mode=drums] canvas { width:100%; height:108px; }
+#rollPicker { position:fixed; margin:0; inset:auto; padding:6px; min-width:210px; max-height:85vh; background:#141823; color:#fff; border:1px solid #ffffff35; border-radius:14px; box-shadow:0 6px 30px #0006; }
+#rollPicker strong { display:block; padding:7px 10px; color:#b3bed3; font-size:13px; }
+#rollPicker button { display:block; width:100%; border:0; background:none; color:inherit; text-align:left; padding:9px 12px; font-size:14px; border-radius:8px; }
+#rollPicker button[aria-pressed=true] { background:#304974; }
+#rollPicker button:hover { background:#ffffff26; }
+#drumPads { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:10px 0; }
+#drumPads::before { content:"Tap a pad or click your kit on stage. Hold Shift for louder hits."; grid-column:1/-1; font-size:13px; color:var(--muted); }
+#drumPads button { display:flex; align-items:center; gap:5px; border:1px solid var(--border); border-radius:9px; background:var(--surface); min-height:42px; padding:4px; font-size:12px; line-height:1.2; touch-action:manipulation; user-select:none; }
+#drumPads kbd { border-radius:5px; background:var(--field); font:600 13px/23px system-ui; min-width:21px; color:var(--accent); }
+
+#kitKeys { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+#kitKeys span { position:absolute; top:0; left:0; display:flex; gap:3px; }
+#kitKeys button { pointer-events:auto; cursor:pointer; touch-action:manipulation; user-select:none; padding:0; width:clamp(19px,3.1vmin,30px); aspect-ratio:1; border:1px solid #ffffffc9; border-radius:7px; background:#101627df; box-shadow:0 2px 5px #0007; color:white; font:700 clamp(12px,1.65vmin,16px)/1 system-ui; }
+#kitKeys button:is(:hover,:focus-visible) { outline:2px solid #ffd581; background:#293956; }
+
+#playKeys { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+#playKeys button { position:absolute; left:0; top:0; width:min(37px,7.7%); height:41px; border:1px solid #ffffffb0; border-radius:7px; padding:0; color:#191b23; background:#fffaf2ed; box-shadow:0 2px 7px #0006; pointer-events:auto; touch-action:none; user-select:none; cursor:pointer; }
+#playKeys kbd { font:700 13px system-ui; }
+#playKeys small { display:block; font:500 10px system-ui; }
+#playKeys .sharp, #playKeys .mapped { color:#fff; background:#15182bed; }
+#playKeys .mapped { width:clamp(18px,2.45vw,26px); height:auto; aspect-ratio:1; }
+#playKeys .mapped small {display:none}
+#playKeys .target,#playKeys button:is(:hover,:focus-visible) {outline:2px solid #ffad54}
+#playKeys button.lit { background:#ffb153; color:#16151b; box-shadow:0 0 18px #ff8925; }
+#playHelp {line-height:1.45}
+#drumPads::before {content:none}
+#playKeys i { position:absolute; top:0; left:0; height:1px; background:#ffffffc0; transform-origin:left; box-shadow:0 0 2px #000; }
+#playKeys i.lit { background:#ffad54; height:2px; }
+#playKeys .mapped { z-index:1; border-radius:4px; line-height:1; }
+#playKeys .mapped kbd { font-size:11px; }
+#playKeys .mapped.sharp { background:#412c21; }
+#playKeys .mapped.lit { background:#ffb153; }

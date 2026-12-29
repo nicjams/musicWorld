@@ -69,6 +69,10 @@ export async function make({ body, group, instrument, info, seed }) {
   /** How far key and finger are down: from 25 ms before the note, all the way at it, and up again after. */
   const depth = (n, now) => smooth((now - n.t + 0.025) / 0.025) * (1 - smooth((now - n.t - Math.max(0.05, n.d)) / 0.06)), point = (h, x, y, z) => kit.at(x, base[h][0] + y, base[h][1] + z);
   return {
+    notePoint(m) {
+      const k = keyOf(m,0,rig), black = isBlack(k);
+      return set.localToWorld(point('R', keyX(spec.R,k), black ? .012 : 0, black ? SHORT*.5 : LONG*.88));
+    },
     play(dt, perf) {
       const { now } = perf, hits = share.read(perf.notes, now), goals = {}, free = {}, calm = perf.calm ? 0.4 : 1;
       for (const h of ['R', 'L']) {

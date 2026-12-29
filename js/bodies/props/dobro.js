@@ -21,6 +21,7 @@ export async function make({ body, group, tone = {}, seed }) {
   const score = new Score({ open: [43, 47, 50, 55, 59, 62], top: 19, fing: [1], home: 5, loose: 0.1, stay: 0.12 });
   const plucks = () => score.known.flatMap((e, k, E) => { e.by ??= [...e.notes].sort((a, b) => a.s - b.s).map((n, i, N) => ({ s: n.s, f: N.length > 1 ? (i === N.length - 1 ? 1 : i === N.length - 2 && N.length > 2 ? 0 : 4) : n.s < 3 ? (E[k - 1]?.by?.[0].f === 4 && e.t - E[k - 1].t < 0.2 ? 0 : 4) : E[k - 1]?.by?.[0].f === 1 ? 0 : 1 })); return e.by.map((q) => ({ ...q, t: e.t, v: e.v })); });
   return {
+    notePoint: m => score.notePoint(m,held,geo),
     hands: [L, R],
     play(dt, perf) {
       const g = perf.gesture, up = swell(g, 'raise'), { now } = perf; stance(body, perf, seed, { lean: 0.09, foot: 'R', turn: 0.6 }); score.read(perf); const h = fretting(score, now), P = plucks();

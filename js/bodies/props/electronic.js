@@ -94,7 +94,7 @@ export function make({body,group,instrument:id,seed}){
     if(n&&pads.length&&(!dual||n.m%2))return padFor(n).position.clone();
     return V(S(h)*(dual?.32:.105),dual?.046:.037,dual?-.063:.098);
   };
-  return {play(dt,perf){
+  return {notePoint:m=>pads.length ? desk.localToWorld(padFor({m}).position.clone()) : null,play(dt,perf){
     const {notes,now}=perf;
     const [last]=pair(notes,now),age=last?now-last.t:9;
     const scratch=vinyl&&!perf.calm&&age<.36?Math.sin(Math.PI*age/.36):0;

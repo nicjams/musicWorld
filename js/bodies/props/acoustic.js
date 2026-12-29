@@ -26,6 +26,7 @@ export async function make({ body, group, instrument, info, tone = {}, seed }) {
   // thumb for the bass strings, then index, middle and ring; single notes above them alternate between index and middle
   const plucks = () => score.known.flatMap((e, k, E) => { e.by ??= e.notes.length > 1 ? [...e.notes].sort((a, b) => a.s - b.s).map((n, i, N) => ({ s: n.s, f: i < N.length - 3 || (!i && n.s < 3) ? 4 : i - Math.max(N.length - 3, N[0].s < 3 ? 1 : 0) })) : [{ s: e.notes[0].s, f: e.notes[0].s < 3 ? 4 : E[k - 1]?.by?.[0].f === 0 ? 1 : 0 }]; return e.by.map((q) => ({ ...q, t: e.t, v: e.v })); });
   return {
+    notePoint: m => score.notePoint(m,held,geo),
     hands: [L, R],
     play(dt, perf) {
       const g = perf.gesture, up = swell(g, 'raise'), { now } = perf; stance(body, perf, seed, seated ? { sit: info.sit, lean: 0.1, move: 0.35, twist: 0.06 } : { lean: 0.02, foot: 'R', twist: -0.05 }); score.read(perf); const h = fretting(score, now);

@@ -5,7 +5,7 @@ import { Lump, V } from '../body.js';
 import { clamp, pulse } from '../motion.js';
 import { frameOf, tidy } from '../../../instruments/lilyDrums/web/js/kit.js';
 import { along, arch, flight, pair, pose, rolled, S, Share, signAt, Signs, tap } from './hands.js';
-import { buildKit, strikeCost } from './drums.js';
+import { buildKit, drumTargets, strikeCost } from './drums.js';
 
 // as in the kit's data: x to the player's right, the player looks along -z; low sounds to the right
 const PIECES = [
@@ -15,8 +15,8 @@ const PIECES = [
 ].map(tidy);
 const PLAYS = { 54: 'tamb', 56: 'bell', 67: 'bell', 68: 'bell', 80: 'bell', 81: 'bell', 58: 'block2', 75: 'block1', 76: 'block1', 77: 'block2', 60: 'macho', 65: 'macho', 61: 'hembra', 66: 'low', 64: 'low', 69: 'shaker', 70: 'shaker', 82: 'shaker', 74: 'shaker', 73: 'shaker' };      // the rest goes to the high conga
 
-export async function make({ body, group, seed }) {
-  const K = buildKit(PIECES, { name: 'Percussion', finish: 'maple', double: false, map: {} }), back = -0.30, G = K.scene; G.rotation.y = Math.PI; G.position.z = back; group.add(G); const here = (x, y, z) => V(-x, y, back - z), by = Object.fromEntries(PIECES.map((p) => [p.id, p]));
+export async function make({ playable, body, group, seed }) {
+  const K = buildKit(PIECES, { name: 'Percussion', finish: 'maple', double: false, map: {} }, playable), back = -0.30, G = K.scene; G.rotation.y = Math.PI; G.position.z = back; group.add(G); const here = (x, y, z) => V(-x, y, back - z), by = Object.fromEntries(PIECES.map((p) => [p.id, p]));
   const tray = V(-0.44, 0.955, back + 0.10), table = new Lump().lathe('#17181c', [[0, 0.93], [0.10, 0.93], [0.104, 0.936], [0.098, 0.922], [0.012, 0.915], [0.012, 0.03], [0.13, 0.012], [0.13, 0], [0, 0]].reverse(), { at: [tray.x, 0, tray.z] }).mesh(0.6), shaker = new Lump().lathe('#c8452f', [[0, -0.062], [0.02, -0.061], [0.0225, -0.056], [0.0225, 0.056], [0.02, 0.061], [0, 0.062]]).ring('#e9dcc0', 0.0227, 0.0025, [0, 0.03, 0], [1.571, 0, 0]).ring('#e9dcc0', 0.0227, 0.0025, [0, -0.03, 0], [1.571, 0, 0]).mesh(0.45); group.add(table, shaker);
 
   // ---- a hand that strikes: middle of the palm, heading, rise of the fingers, and how far they are bent
@@ -40,7 +40,12 @@ export async function make({ body, group, seed }) {
     if (!!a?.shaker === !!b?.shaker) return [a, b, !!a?.shaker]; if (!b) return [a, b, false]; const s = stop(b.t - Math.min(0.25, a ? 0.5 * (b.t - a.t) : 9)); return now < s.t ? [a, s, !!a?.shaker] : [s, b, !!b.shaker];
   }
   const signs = new Signs(), Y = V(0, 1, 0);
+  const shakerPiece = { id: 'shaker', type: 'multi', name: 'Shaker', d: 4, x: 0 };
+  const plays = new Map(Array.from({length: 48}, (_, i) => [35 + i, by[PLAYS[35 + i] || 'high'] || shakerPiece]));
+  shaker.userData.drumNote = 82;
   return {
+    plays, get hits() { return share.hits; },
+    targets: playable ? [...drumTargets(K, plays), shaker] : [],
     play(dt, perf) {
       const { now } = perf, hits = share.read(rolled(perf.notes, 15), now).filter((h) => h.h), goals = {}, free = {}; let holds = false;
       for (const h of ['R', 'L']) {

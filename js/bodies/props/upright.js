@@ -21,6 +21,7 @@ export async function make({ body, group, tone = {}, seed }) {
   group.add(bow); const { pin, down } = instrument.userData, axis = V(...down).negate(), rod = wires([[[[0, 0, 0], [0, 1, 0]], 0.005, '#b4b8bf']]); group.add(rod); const turnY = new THREE.Quaternion(), q = new THREE.Quaternion();
   const arco = (e, k, E) => (e.arco ??= tone.arco || e.d > 0.8 || (!!E[k - 1]?.arco && e.d > 0.3 && e.art !== 'mute'));
   return {
+    notePoint: m => score.notePoint(m,held,geo),
     hands: [L, R],
     play(dt, perf) {
       const g = perf.gesture, { now } = perf, E = score.read(perf).known, h = fretting(score, now, { rest: [0, 1, 1.6, 2], hover: 0.013 }); E.forEach(arco); const deep = smooth((h.p - 5) / 9), i = E.findLastIndex((e) => e.t <= now), a = E[i], b = E[i + 1], room = b ? Math.min(0.4, (b.t - (a?.t ?? now - 1)) * 0.6) : 1, bowed = lerp(+!!(a || b)?.arco, +!!(b || a)?.arco, b && a ? smooth((now - b.t + room + 0.02) / room) : 1);

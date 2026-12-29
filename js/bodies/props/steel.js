@@ -26,11 +26,12 @@ const models = async () => {
 };
 export async function make({ body, group, seed }) {
   const { guitar, steel, T, PADS, DIP, FLOOR } = await models(), { L: SCALE, zOf } = steel, held = new Held(group, guitar), L = new Grip(body, 'L'), R = new Grip(body, 'R'), bar = barMesh(), sit = 0.45; guitar.add(bar); stool(group, sit);
-  const pads = guitar.getObjectByName('pedals').children, long = pads.map((o) => o.children[1].position.z), line = (s, y) => [-zOf(7 - s, SCALE / 2 - y), y, 0], geo = { n: 8, line, pad: 0.006 };
+  const pads = guitar.getObjectByName('pedals').children, long = pads.map((o) => o.children[1].position.z), line = (s, y) => [-zOf(7 - s, SCALE / 2 - y), y, 0], geo = { n: 8, line, pad: 0.006, at: (s,f) => line(s, SCALE * 2 ** (-f/12)) };
   const score = new Pedals([...T.notes].reverse(), T.pedals.map((p) => ({ by: [...p.by].reverse() })), { top: 22, fing: [1], home: 6, loose: 0.3, stay: 0.12 });
   const swellPedal = new Lump().box('#1a1a1d', 0.1, 0.03, 0.27, [0, 0.02, 0], [0, 0, 0]).box('#2b2b30', 0.09, 0.014, 0.26, [0, 0.052, 0], [0.14, 0, 0]).mesh(0.6), at = V(-SCALE / 2 - 0.02, HIGH, 0.4); swellPedal.position.set(-0.13, 0, 0.42); swellPedal.rotation.y = -0.1; group.add(swellPedal);
   const plucks = () => score.known.flatMap((e, k, E) => { e.by ??= [...e.notes].sort((a, b) => a.s - b.s).map((n, i, N) => ({ s: n.s, f: N.length > 1 ? (i === N.length - 1 ? 1 : i ? 0 : 4) : E[k - 1]?.by?.[0].f === 4 ? 0 : E[k - 1]?.by?.[0].f === 0 && e.t - E[k - 1].t < 0.25 ? 1 : 4 })); return e.by.map((q) => ({ ...q, t: e.t, v: e.v })); });
   return {
+    notePoint: m => score.notePoint(m,held,geo),
     hands: [L, R],
     play(dt, perf) {
       const g = perf.gesture, { now } = perf; stance(body, perf, seed, { sit, lean: 0.17, move: 0.35, turn: 0.4 }); score.read(perf); const h = fretting(score, now), P = plucks(), E = score.known, i = E.findLastIndex((e) => e.t <= now + 0.02), a = E[i], b = E[i + 1];

@@ -8,6 +8,15 @@
 - **Performance session** lets you choose an instrument, band and room. Play the on-screen keys, type the letters or connect a MIDI keyboard.
 - **Recording session** layers up to six tracks in a 1, 2, 4 or 8 bar loop. Live order gives four count-in beats and one pass per track. Walk around with the arrow keys or touch joystick to select a nearby instrument. In the MIDI editor each column is a sixteenth note. Select a note to adjust its length or velocity. The browser stores one project locally. Export MIDI before replacing it or clearing browser data.
 
+## Playing an instrument
+
+Choose an instrument in **You** and turn on **Play with the band**. The instructions and starting octave change with the instrument. In **My instrument**, press a letter or tap and hold a label. Use Z and X to change octave and Shift for a stronger attack. The pitch strip stays together when controls are too close together or the instrument has no fixed pitches. Hide the labels with **Show keys on my instrument**. The sidebar and MIDI still work.
+
+**My kit** gives drummers a separate overhead view. Click the 3D kit or its letters. A plays kick, S snare, D closed hi-hat and F open hi-hat. Congas and percussion have their own layout.
+
+Under **You → Watching**, turn **Notes over the players** on or off. Click a musician’s roll to choose note names, a horizontal roll, a falling keyboard or LilyDrums lanes for percussion. Each musician and instrument remembers its own view.
+
+
 Choose a session under Band, click a player for a solo, or use You to sit in on computer keys or MIDI. Use Room to take the same band to another stage. The Music tab offers 19 improvisation protocols and a public-domain score shelf. Dropped files are parsed in the browser.
 
 ## Ambient landscapes

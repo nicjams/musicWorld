@@ -20,6 +20,7 @@ export async function make({ body, group, instrument, tone = {}, seed }) {
   // index and middle in turn; the same finger rakes across to a lower string
   const plucks = () => score.known.map((e, k, E) => { const n = e.notes[0], p = E[k - 1]; e.slap ??= tone.slap ? (n.s < 2 && e.v > 0.45 ? 'thumb' : n.s > 1 && e.v > 0.5 ? 'pop' : null) : null; e.f ??= p && p.f !== undefined && e.t - p.t < 0.6 ? (p.notes[0].s === n.s + 1 && e.t - p.t < 0.25 ? p.f : 1 - p.f) : 0; return { t: e.t, f: e.f, s: n.s, v: e.v, slap: e.slap }; });
   return {
+    notePoint: m => score.notePoint(m,held,geo),
     strings: {model:g,score},
     hands: [L, R],
     play(dt, perf) {

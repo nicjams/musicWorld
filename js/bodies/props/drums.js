@@ -13,14 +13,23 @@ const L = STICK.reach, DOWN = V(0, -1, 0), std = (o) => new THREE.MeshStandardMa
 const TOMS = { 50: 'High tom', 48: 'High tom', 47: 'Mid tom', 45: 'Mid tom', 43: 'Floor', 41: 'Floor' };
 
 /** The builder of Lily Drums without its page: no canvas, renderer, lights or hands. */
-export function buildKit(pieces, kit) {
+export function buildKit(pieces, kit, playable = false) {
   const K = Object.create(Kit3D.prototype), scene = new THREE.Group(), grain = grainOf(), groove = null;
   Object.assign(K, { scene, root: new THREE.Group(), pieces: new Map(), shells: {}, behind: {}, kit: { ...kit, pieces }, feet: {}, grain, groove, glow: null, show: { hand: false }, mat: {
     chrome: std({ color: 0xc9ccd4, metalness: 0.6, roughness: 0.3 }), stand: std({ color: 0xb9bcc4, metalness: 0.6, roughness: 0.36 }), black: std({ color: 0x15161a, roughness: 0.55 }), rubber: std({ color: 0x1a1b20, roughness: 0.75 }), felt: std({ color: 0xe8e4da, roughness: 1 }), wood: std({ color: 0xa8662f, roughness: 0.5 }), shoe: std({}), sock: std({}), sole: std({}) } });
   scene.add(K.root); K.lacquer(K.kit); for (const p of pieces) K.addPiece(p, K.pads); K.buildFeet(K.kit); K.buildRacks(K.kit);
-  const live = new Set(); for (const it of K.pieces.values()) { it.ring.removeFromParent(); it.light.removeFromParent(); if (TYPES[it.p.type].kind === 'cymbal') { live.add(it.body); it.head.color.set({ ride: '#c9983f', hihat: '#c08a45' }[it.p.type] || '#d2aa58'); } }      // brighter than bronze is: a stage has no studio around it to reflect
+  const live = new Set(); for (const it of K.pieces.values()) { if (playable) live.add(it.body); it.ring.removeFromParent(); it.light.removeFromParent(); if (TYPES[it.p.type].kind === 'cymbal') { live.add(it.body); it.head.color.set({ ride: '#c9983f', hihat: '#c08a45' }[it.p.type] || '#d2aa58'); } }      // brighter than bronze is: a stage has no studio around it to reflect
   for (const f of Object.values(K.feet)) { f.shoe.removeFromParent(); live.add(f.plate); if (f.arm) live.add(f.arm); }
   bake(scene, live); for (const o of live) bake(o); return K;
+}
+// Keep separate baked meshes for the visitor's kit, so picking follows the moving cymbals.
+export function drumTargets(K, plays) {
+  return [...K.pieces.values()].map(({ p, body }) => {
+    const notes = [...plays].filter(([, piece]) => piece === p).map(([m]) => m);
+    const m = TYPES[p.type].notes.find(n => notes.includes(n)) ?? notes[0] ?? TYPES[p.type].notes[0];
+    body.traverse(o => { o.userData.drumNote = m; });
+    return body;
+  });
 }
 /** Maple, quietly: long waves around the shell. */
 function grainOf() {
@@ -47,9 +56,12 @@ function sticks() {
   const g = new THREE.Group(), brush = b.mesh(0.4); brush.visible = false; g.add(wood, brush); return { g, wood, brush };
 }
 
-export async function make({ body, group, info, tone = {}, seed }) {
+export async function make({ playable, body, group, info, tone = {}, seed }) {
   const kit = PRESETS.find((k) => k.name === tone.kit) || PRESETS[0], back = -0.42, sit = info.sit + 0.03, hipZ = back - 0.19, id = (n) => kit.pieces.find((p) => p.name === n || (n === 'Floor' && p.type === 'floor'))?.id;
-  const K = buildKit(kit.pieces, kit), plays = assign({ ...kit, map: { ...Object.fromEntries(Object.entries(TOMS).map(([n, name]) => [n, id(name)]).filter(([, i]) => i)), ...kit.map } }, new Set(Array.from({ length: 48 }, (_, i) => 35 + i)));
+  const K = buildKit(kit.pieces, kit, playable), plays = assign({ ...kit, map: { ...Object.fromEntries(Object.entries(TOMS).map(([n, name]) => [n, id(name)]).filter(([, i]) => i)), ...kit.map } }, new Set(Array.from({ length: 48 }, (_, i) => 35 + i)));
+  // The third rototom has no dedicated GM pitch. Reserve the second high tom for it on the live kit.
+  const lowRoto = kit.pieces.find(p => p.name === 'Low rototom');
+  if (playable && lowRoto && !kit.map[48]) plays.set(48, lowRoto);
   const here = ([x, y, z]) => [-x, y, back - z], G = K.scene; G.rotation.y = Math.PI; G.position.z = back; group.add(G);
   const stool = seat('stool', sit); stool.position.set(0, 0, hipZ - 0.02); const rug = new Lump().add(new THREE.CylinderGeometry(1.12, 1.12, 0.006, 56).translate(0, 0.003, 0), '#34343d').add(new THREE.RingGeometry(1.02, 1.035, 64), '#7d7986', { at: [0, 0.0075, 0], turn: [-1.571, 0, 0] }).add(new THREE.RingGeometry(0.90, 0.91, 64), '#7d7986', { at: [0, 0.0075, 0], turn: [-1.571, 0, 0] }).mesh(1); rug.castShadow = false; rug.position.z = back + 0.45; group.add(stool, rug);
   const tops = kit.pieces.map((p) => surface(p, 0.02)), hold = { R: sticks(), L: sticks() }; group.add(hold.R.g, hold.L.g);
@@ -83,6 +95,8 @@ export async function make({ body, group, info, tone = {}, seed }) {
     const yaw = f.g.rotation.y, r = 0.19, z = 0.29 - r * Math.cos(a), y = 0.03 + r * Math.sin(a), at = here([f.g.position.x + Math.sin(yaw) * z, y, f.g.position.z + Math.cos(yaw) * z]); ball(body, h, V(...at), heel - a * 0.4, V(Math.sin(yaw) - S(h) * 0.12, 0, Math.cos(yaw)));      // toes and knees a little outward, past the snare
   }
   return {
+    plays, get hits() { return share.hits; },
+    targets: playable ? drumTargets(K, plays) : [],
     play(dt, perf) {
       const { now } = perf, hits = share.read(rolled(perf.notes, 16), now).filter((h) => h.h), mine = { R: [], L: [], RF: [], LF: [] }; for (const h of hits) mine[h.h].push(h); if (hits.length) brushes = hits.some((h) => h.art === 'brush');
       const q = {}, free = {}; for (const h of ['R', 'L']) {

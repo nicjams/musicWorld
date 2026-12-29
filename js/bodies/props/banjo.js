@@ -29,6 +29,7 @@ export async function make({ body, group, tone = {}, seed }) {
   // rolls: thumb on the fifth, fourth and third string, index on third and second, middle on the first; never the same finger twice in a hurry
   const WAY = [[4], [4, 0], [0, 4], [0, 1], [1, 0]], plucks = () => { let was = -1, t0 = -9; return score.known.flatMap((e) => { e.by ??= e.notes.length > 1 ? [...e.notes].sort((a, b) => a.s - b.s).map((n, i, N) => ({ s: n.s, f: i === N.length - 1 ? 1 : i === N.length - 2 ? 0 : 4 })) : [{ s: e.notes[0].s, f: WAY[e.notes[0].s].find((f) => f !== was || e.t - t0 > 0.22) ?? WAY[e.notes[0].s][0] }]; was = e.by.at(-1).f; t0 = e.t; return e.by.map((q) => ({ ...q, t: e.t, v: e.v })); }); };
   return {
+    notePoint: m => score.notePoint(m,held,geo),
     hands: [L, R],
     play(dt, perf) {
       const g = perf.gesture, up = swell(g, 'raise'), { now } = perf, lift = 0.4 + 0.42 * up + 0.05 * swell(g, 'nod') + 0.05 * (hash(seed) - 0.5); stance(body, perf, seed, { lean: 0.02, foot: 'R', twist: -0.05 }); score.read(perf); const h = fretting(score, now), P = plucks();

@@ -9,6 +9,7 @@ export async function make({ body, group, tone = {}, seed }) {
   const geo = frets(scale, lines), score = new Score({ open: [40, 45, 50, 55, 59, 64], top: 21, home: tone.role === 'chords' ? 3 : 6, loose: 0.45 }), strap = new Strap(group, tone.strap || ['#2a1d16', '#1b1b1f', '#6b3a22', '#7a1f24'][Math.floor(hash(seed) * 4)], { build: w });
   pickMesh(R); const low = (hash(seed + 5) - 0.5) * 0.05;                 // some wear it higher
   return {
+    notePoint: m => score.notePoint(m,held,geo),
     strings: {model:g,score},
     hands: [L, R],
     play(dt, perf) {

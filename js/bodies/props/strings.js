@@ -88,6 +88,16 @@ export function sign(body, perf, grip, free) {
  */
 export class Score {
   constructor(o) { this.o = { top: 21, fing: [1, 2, 3, 4], home: 5, loose: 0.5, stay: 0.5, ...o }; this.map = new Map(); this.E = []; this.sig = ''; this.now = 0; this.i = -1; }
+  // A playable position near the nut. The animated hand may choose another string for a chord.
+  notePoint(m,held,geo) {
+    const {open,top,tops} = this.o;
+    let best = null;
+    open.forEach((pitch,i) => {
+      const fret = m - pitch;
+      if (fret >= 0 && fret <= (tops?.[i] ?? top) && (!best || fret < best.fret)) best = {i,fret};
+    });
+    return best && held.o.localToWorld(v3(geo.at(best.i,best.fret,0)));
+  }
   read({ notes, now }) {
     if (now < this.now - 0.5 || now > this.now + 3) { this.map.clear(); this.sig = ''; } this.now = now;
     const n = notes.length, sig = n ? `${n}|${notes[0].t}|${notes[n - 1].t}|${notes[n - 1].m}` : '';

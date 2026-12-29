@@ -9,6 +9,15 @@ export class Camera {
   go(name) { this.on = false; this.shot = null; const s = this.make(name, this.stage.list[0]?.id); if (!s) return; const { cam } = this.H; cam.go = null; cam.fly = true; this.apply(s, 0, 1); }
   make(name, id) {
     const R = this.stage.room, F = this.stage.figures; if (!R) return null; const S = R.scale, f0 = F.get(id), y = ['front', 'wide', 'stage'].includes(name) ? R.y : f0?.home?.y ?? R.y, z = R.z, f = F.get(id), at = (o) => V(o.home.x, y, o.home.z), drums = [...F.values()].find((x) => x.instrument === 'drums') || f, side = Math.sign(Math.random() - 0.5), w = R.w / 2;
+    if (name === 'kit') {
+      const group = F.get('you')?.fig.group;
+      if (!group) return null;
+      const height = F.get('you').instrument === 'percussion' ? 1.2 : 0.95;
+      const aspect = this.stage.camera?.aspect || 1;
+      const distance = Math.max(1.2, 1.4 / aspect);
+      return { p: group.localToWorld(V(0, height + 1.82 * distance, -0.08 + 0.95 * distance)),
+        look: group.localToWorld(V(0, height, -0.08)), fov: 50, drift: V() };
+    }
     if(this.stage.world.v.group==='wild'){
       if(name==='front')return {p:V(0,1.68,5.55),look:V(0,R.id==='meadow'?1.12:1.3,-2.15),fov:58,drift:V(.18,0,0)};
       if(name==='wide')return {p:V(3.4*side,3.1,11.5),look:V(0,1.7,-3),fov:54,drift:V(-1.2*side,.15,-.6)};

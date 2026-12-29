@@ -17,6 +17,7 @@ export async function make({ body, group, info, seed }) {
   const { cello, neck, bow, hair } = await models(), k = body.k, held = new Held(group, cello), L = new Grip(body, 'L'), R = new Grip(body, 'R'), geo = bowedNeck(4, (s, y) => neck.string(s, y), (s, f) => neck.press(s, f), (f) => neck.y(f));
   const score = new Score({ open: neck.tuning, top: 24, bowed: true, home: 3, loose: 0.35, stay: 0.4 }), strokes = new Bowing(hair); cello.add(bow); stool(group, info.sit); const pin = V(...cello.userData.pin), rod = wires([[[[0, 0, 0], [0, 1, 0]], 0.0045, '#b4b8bf']]); group.add(rod);
   return {
+    notePoint: m => score.notePoint(m,held,geo),
     hands: [L, R],
     play(dt, perf) {
       const g = perf.gesture, { now } = perf, st = stance(body, perf, seed, { sit: info.sit, lean: 0.15, twist: 0.1, move: 0.4, turn: 0.4 }); score.read(perf); const b = strokes.read(score, perf).at(now), h = fretting(score, now, { hover: 0.0105 });

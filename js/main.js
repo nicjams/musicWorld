@@ -1,3 +1,6 @@
+import { drumInput } from './drum-input.js';
+import { noteRoll } from './note-roll.js';
+import { playerControls, startOctave } from './player-controls.js';
 import {WILD} from '../venues/js/venues/index.js';
 import {isPlace} from './mind/places.js';
 import {natureMixer} from './sound/nature.js';
@@ -30,8 +33,8 @@ import { HOUSE } from '../data/house.js';
 
 const $ = (s) => document.querySelector(s), esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`), el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; }, pick = (l) => l[Math.floor(Math.random() * l.length)];
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('musicWorld.public.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('musicWorld.public.' + k, JSON.stringify(v)); } catch { /* a private window */ } } }, ALL = { ...PLAYERS, ...HOUSE };
-const S = { tab: 'band', band: BANDS[0].id, cast: null, mode: 'concert', protocol: 'peak', options: {}, style: 'jam', key: 9, scale: 'mixolydian', tempo: 0, on: true, after: true, speed: 1, art: '', lights: 'auto', names: true, talk: true, typing: true, mine: 'rhodes', ...store.get('settings', {}) }, save = () => store.set('settings', { ...S, sit: undefined });
-let sitting = false,studio=null;
+const S = { tab: 'band', band: BANDS[0].id, cast: null, mode: 'concert', protocol: 'peak', options: {}, style: 'jam', key: 9, scale: 'mixolydian', tempo: 0, on: true, after: true, speed: 1, art: '', lights: 'auto', names: true, noteRolls: true, rollModes: {}, directKeys: true, talk: true, typing: true, mine: 'rhodes', ...store.get('settings', {}) }, save = () => store.set('settings', { ...S, sit: undefined });
+let sitting = false, studio = null, kitView = false;
 const home=$('#home');
 document.addEventListener('keydown',e=>{
   if($('#gallery').open||!home.hidden||(studio&&!e.key.startsWith('Arrow')))e.stopPropagation();
@@ -53,7 +56,7 @@ await import('../venues/js/main.js'); const H = window.__venues, venues = window
 const sound = new Sound(), app = { get garden(){return S.garden!==false;}, relight:()=>H.relight?.(), gardenUnavailable:()=>{
   const toggle=$('#gardenFinish');
   if(toggle){toggle.checked=false;toggle.disabled=true;toggle.title='Using original materials for this visit';}
-}, get world() { return H.world; }, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, onfigure: (id, bad) => { const c = document.querySelector(`.who[data-id="${id}"]`); if (c && bad) c.querySelector('small').innerHTML = '<span class="bad">This instrument could not be put in their hands yet; it still sounds.</span>'; } };
+}, get world() { return H.world; }, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, onfigure: (id, bad) => { if (id === 'you' && kitView && !bad) camera.go('kit'); const c = document.querySelector(`.who[data-id="${id}"]`); if (c && bad) c.querySelector('small').innerHTML = '<span class="bad">This instrument could not be put in their hands yet; it still sounds.</span>'; } };
 const show = (app.show = new Show(sound, { bar: onBar, note: onNote, cue: (c) => { stage.cue(c); if (c.kind === 'hey') bubble(c.from, 'Hey!'); }, say, over })), stage = (app.stage = new Stage(app)); let art = null, director = null, state = null; const camera = new Camera({ stage, venues: H });
 const partGuide=guide(show);
 const narrow=matchMedia('(max-width:760px), (max-height:560px)');
@@ -76,7 +79,9 @@ function call(list, { keep = false } = {}) { cast = list.map(([id, i]) => person
   }
   save(); drawCast(); drawSet(); seat(); if (show.playing) restart(); }
 const extra = () => { const l = []; if (S.mode === 'jam' && S.protocol === 'conduct') l.push({ id: 'conductor', name: 'Conductor', instrument: 'conductor', info: INSTRUMENTS.conductor, look: { style: 'wild', hair: '#cfcac2', shirt: '#101116', pants: '#101116', jacket: '#101116' }, tone: {} }); if (sitting) l.push({ id: 'you', name: 'You', instrument: S.mine, info: INSTRUMENTS[S.mine], look: { style: 'short', hair: '#3a2a1e', shirt: '#2f6fde' }, tone: {}, plays: [S.mine] }); return l; };
-function seat() { stage.arrange([...cast, ...extra()]); for (const [i, p] of stage.list.entries()) { const s = stage.world?.k.spots; if (!s || !stage.room) continue; const at = stage.places(stage.list.filter((q) => q.instrument !== 'conductor')).get(p.id); if (!at) continue; const n = 'world-' + p.id, had = s.find((x) => x.name === n), o = { name: n, role: n, at: [at.x, at.y, at.z], face: at.face, scale: stage.room.scale }; if (had) Object.assign(had, o); else s.push(o); void i; } voices(); tags(); }
+function seat() { stage.arrange([...cast, ...extra()]); for (const [i, p] of stage.list.entries()) { const s = stage.world?.k.spots; if (!s || !stage.room) continue; const at = stage.places(stage.list.filter((q) => q.instrument !== 'conductor')).get(p.id); if (!at) continue; const n = 'world-' + p.id, had = s.find((x) => x.name === n), o = { name: n, role: n, at: [at.x, at.y, at.z], face: at.face, scale: stage.room.scale }; if (had) Object.assign(had, o); else s.push(o); void i; } voices(); tags(); drums.update(); controls.update();
+  if (kitView) watch(drumMode() ? 'kit' : sitting ? 'eyes' : S.view);
+}
 async function voices() { if (!R.c) return; await sound.start(R.c, R.bus); const list = stage.list.filter((p) => p.instrument !== 'conductor'), at = stage.room ? stage.places(list) : new Map(); for (const id of [...sound.voices.keys()]) { const p = list.find((x) => x.id === id); if (!p || p.instrument !== sound.voices.get(id).who.instrument) sound.leave(id); } await Promise.all(list.map(async (p) => { const x = (at.get(p.id)?.x || 0) / Math.max(3, (stage.room?.w || 8) / 2) * 0.75; if (sound.voices.has(p.id)) return sound.mix(p.id, x, 1); try { await sound.join({ ...p, roles: p.info.roles }, { x, bpm: show.bpm || 100 }); } catch (e) { console.error(p.name, e); } })); }
 function drawCast() {
   partGuide.setup(cast);
@@ -257,33 +262,122 @@ function onBar(s) { state = s;
   } camera.bar(s); const b = show.band; if (S.talk) { $('#what').textContent = s.concert ? b.set[s.concert.index].title : b instanceof Reading ? b.score.title : b.protocol.name; $('#why').textContent = [s.why, `${s.chord} in ${s.keyName}`, s.free ? 'no beat' : `${Math.round(s.bpm)} bpm`].filter(Boolean).join(' · '); } bill(b); for (const c of document.querySelectorAll('.who')) c.classList.toggle('lead', c.dataset.id === s.lead); const L = stage.list.map((p, i) => ({ id: p.id, name: p.name, spot: 'world-' + p.id, color: stage.color(i), role: s.roles[p.id] || 'rest', loud: s.loud[p.id] || 0 })), lead = L.find((p) => p.id === s.lead) || null, m = { ...s, beat: 0, meter: s.concert?.beatCount??b.beats, lead, players: L }; try { director?.hear(m); } catch (e) { fail(e); } if (s.event?.kind === 'peak' || s.event?.kind === 'end') R.cheer(s.event.kind === 'end' ? 1 : 0.6); }
 let failed = 0; const fail = (e) => { if (failed++ < 3) console.error('lights and pictures:', e); };
 function onNote(n, at) { if (n.drum && (n.m === 36 || n.m === 35)) { R.kicks.push(at); if (R.kicks.length > 60) R.kicks.shift(); } try { const x = { who: n.who, m: n.m, v: n.v, d: n.d, answers: n.answers || null, drum: !!n.drum }; director?.note?.(x); } catch (e) { fail(e); } }
-function tags() { const T = $('#tags'); T.replaceChildren(...stage.list.map((p, i) => { const d = el(`<div data-id="${p.id}" style="--c:${stage.color(i)}"><b>${esc(p.id === 'you' ? 'You' : p.name)}</b></div>`); return d; })); } const bubble = (id, t) => { const d = document.querySelector(`#tags [data-id="${id}"]`); if (!d) return; d.dataset.say = t; d.classList.add('say'); clearTimeout(d.off); d.off = setTimeout(() => d.classList.remove('say'), 1500); };
-function overlay() { requestAnimationFrame(overlay); if(!home.hidden)return; const T = $('#tags'); T.hidden = !S.names; if (!S.names) return; const c = $('#stage'), w = c.clientWidth, h = c.clientHeight, taken = []; for (const d of T.children) { const p = stage.head(d.dataset.id), q = p && stage.screen(p), far = stage.camera && p ? stage.camera.position.distanceTo(p) : 99, on = q && q[0] > -0.05 && q[0] < 1.05 && q[1] > 0 && q[1] < 1 && far < 45; d.hidden = !on; if (!on) continue; const x = q[0] * w; let y = q[1] * h; for (let k = 0; k < 4; k++) { const hit = taken.find((o) => Math.abs(o[0] - x) < 104 && Math.abs(o[1] - y) < 21); if (!hit) break; y = hit[1] - 22; } taken.push([x, y]); d.style.transform = `translate(-50%,-100%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; d.style.opacity = far > 26 ? 0.55 : 1; d.classList.toggle('lead', show.playing && state?.lead === d.dataset.id); } } overlay();
+function tags() {
+  $('#tags').replaceChildren(...stage.list.map((p, i) => {
+    const d = el(`<div data-id="${p.id}" style="--c:${stage.color(i)}"><b>${esc(p.id === 'you' ? 'You' : p.name)}</b></div>`);
+    if (p.instrument !== 'conductor') {
+      const key = p.id + '/' + p.instrument;
+      const mode = S.rollModes[key] || (app.calm ? 'names' : 'roll');
+      d.roll = noteRoll(p, stage.color(i), mode, id => { S.rollModes[key] = id; save(); });
+      d.prepend(d.roll.panel);
+    }
+    return d;
+  }));
+}
+const bubble = (id, t) => { const d = document.querySelector(`#tags [data-id="${id}"]`); if (!d) return; d.dataset.say = t; d.classList.add('say'); clearTimeout(d.off); d.off = setTimeout(() => d.classList.remove('say'), 1500); };
+function overlay() {
+  requestAnimationFrame(overlay);
+  if (!home.hidden) return;
+  drums.draw(S.directKeys && (kitView || camera.eyes && !!drumMode()));
+  controls.draw(S.directKeys && camera.eyes && !drumMode());
+  const tags = $('#tags');
+  tags.hidden = !S.names && !S.noteRolls;
+  if (tags.hidden) return;
+  const c = $('#stage'), w = c.clientWidth, h = c.clientHeight, now = show.now(), visible = [];
+  for (const d of tags.children) {
+    const id = d.dataset.id;
+    if (kitView && id !== 'you' || camera.eyes && id === 'you') { d.hidden = true; continue; }
+    const p = stage.head(id), q = p && (kitView ? [0.5, 0.23] : stage.screen(p));
+    const far = q ? stage.camera.position.distanceTo(p) : 99;
+    if (!q || q[0] < -0.05 || q[0] > 1.05 || q[1] <= 0 || q[1] >= 1 || far >= 45) {
+      d.hidden = true;
+      continue;
+    }
+    d.lastElementChild.hidden = !S.names;
+    if (d.roll) {
+      if (S.noteRolls) d.roll.draw(show.notes.get(id), now, stage.figures.get(id)?.fig.prop, show.bars);
+      else d.roll.panel.hidden = true;
+    }
+    d.hidden = !S.names && (!d.roll || d.roll.panel.hidden);
+    if (d.hidden) continue;
+    d.style.opacity = far > 26 ? 0.55 : 1;
+    d.classList.toggle('lead', show.playing && state?.lead === id);
+    visible.push({ d, x: q[0] * w, y: q[1] * h });
+  }
+  // Place the front row first so overlapping labels stack towards the back.
+  const taken = [];
+  for (const { d, x, y } of visible.sort((a, b) => b.y - a.y)) {
+    const width = d.offsetWidth, height = d.offsetHeight;
+    const left = Math.max(0, Math.min(w - width, x - width / 2));
+    let bottom = y;
+    for (;;) {
+      const hit = taken.find(o => left < o.right && left + width > o.left && bottom > o.top && bottom - height < o.bottom);
+      if (!hit || hit.top < height) break;
+      bottom = hit.top;
+    }
+    bottom = Math.max(height, bottom);
+    taken.push({ left: left - 3, right: left + width + 3, top: bottom - height - 3, bottom: bottom + 3 });
+    d.style.transform = `translate(${left.toFixed(1)}px,${(bottom - height).toFixed(1)}px)`;
+  }
+}
+requestAnimationFrame(overlay);
 
 // ---------------------------------------------------------------- wishes and signs
 const WISH = { peak: 'Build it up', key: 'Go somewhere else' }; $('#wishes').replaceChildren(...Object.entries(WISH).map(([k, n]) => { const b = el(`<button type="button">${n}</button>`); b.onclick = () => { show.band?.signal(k); say(n); }; return b; })); let aim = null;
 function signs() { const on = S.mode === 'jam' && S.protocol === 'conduct', box = $('#signs'); box.hidden = !on; if (on && !box.children.length) box.replaceChildren(...Object.entries(SIGNS).map(([k, n]) => { const b = el(`<button type="button" data-s="${k}">${n}</button>`); b.onclick = () => show.band?.signal(k, ['all', 'hit'].includes(k) ? null : aim); return b; })); }
-$('#hall').addEventListener('click', (e) => { if (e.target.closest('button')) return; const c = $('#stage'), r = c.getBoundingClientRect(); let best = null, near = 46; for (const f of stage.figures.values()) for (const y of [0.2, -0.3, -0.75]) { const p = stage.head(f.id); if (!p) continue; p.y += y * 0.9; const q = stage.screen(p); if (!q) continue; const d = Math.hypot(q[0] * r.width - (e.clientX - r.left), q[1] * r.height - (e.clientY - r.top)); if (d < near) { near = d; best = f.id; } } if (!best || best === 'conductor') return; e.stopPropagation(); if (S.protocol === 'conduct' && S.mode === 'jam') { aim = aim === best ? null : best; say(aim ? `Signs go to ${best === 'you' ? 'you' : ALL[best].name}` : 'Signs go to everybody'); } else if (show.playing) { show.band.signal('solo', best); bubble(best, '…'); say(best === 'you' ? 'You ask for a solo' : `You look at ${ALL[best].name}`); } }, true);
+$('#hall').addEventListener('click', (e) => { if (e.target.closest('button, #rollPicker')) return;
+  if (e.target === $('#stage') && drums.struck()) { e.stopPropagation(); return; }
+  const c = $('#stage'), r = c.getBoundingClientRect(); let best = null, near = 46; for (const f of stage.figures.values()) for (const y of [0.2, -0.3, -0.75]) { const p = stage.head(f.id); if (!p) continue; p.y += y * 0.9; const q = stage.screen(p); if (!q) continue; const d = Math.hypot(q[0] * r.width - (e.clientX - r.left), q[1] * r.height - (e.clientY - r.top)); if (d < near) { near = d; best = f.id; } } if (!best || best === 'conductor') return; e.stopPropagation(); if (S.protocol === 'conduct' && S.mode === 'jam') { aim = aim === best ? null : best; say(aim ? `Signs go to ${best === 'you' ? 'you' : ALL[best].name}` : 'Signs go to everybody'); } else if (show.playing) { show.band.signal('solo', best); bubble(best, '…'); say(best === 'you' ? 'You ask for a solo' : `You look at ${ALL[best].name}`); } }, true);
 
 // ---------------------------------------------------------------- where to watch from
 function watch(v) {
+  kitView = !!drumMode() && v === 'kit';
   const eyes=sitting&&v==='eyes';
   camera.firstPerson(eyes);
   document.body.classList.toggle('performer',eyes);
-  if(!eyes){S.view=v;save();} for (const b of document.querySelectorAll('#views2 button')) b.setAttribute('aria-pressed', b.dataset.v === v); if (v === 'auto') { camera.follow = true; if (state && show.playing) camera.bar({ ...state, event: null }); else { camera.go('front'); camera.follow = true; } } else if (v&&!eyes) camera.go(v); } for (const b of document.querySelectorAll('#views2 button')) b.onclick = () => watch(b.dataset.v); { const c = $('#stage'); let from = null; const mine = () => { if(studio)return; if (camera.eyes || camera.on || S.view) { camera.follow = false; watch(null); } }; c.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; }); c.addEventListener('pointermove', (e) => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 6) { from = null; mine(); } }); addEventListener('pointerup', () => { from = null; }); c.addEventListener('wheel', mine, { passive: true }); $('#views')?.addEventListener('click', mine); addEventListener('keydown', (e) => { if (/^(w|arrowup|arrowdown|arrowleft|arrowright)$/i.test(e.key) && !sitting && !/INPUT|SELECT/.test(e.target.tagName)) mine(); }); }
+  if(!eyes && !kitView){S.view=v;save();} for (const b of document.querySelectorAll('#views2 button')) b.setAttribute('aria-pressed', b.dataset.v === v); if (v === 'auto') { camera.follow = true; if (state && show.playing) camera.bar({ ...state, event: null }); else { camera.go('front'); camera.follow = true; } } else if (v&&!eyes) camera.go(v); } for (const b of document.querySelectorAll('#views2 button')) b.onclick = () => watch(b.dataset.v); { const c = $('#stage'); let from = null; const mine = () => { if(studio)return; if (kitView || camera.eyes || camera.on || S.view) { camera.follow = false; watch(null); } }; c.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; }); c.addEventListener('pointermove', (e) => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 6) { from = null; mine(); } }); addEventListener('pointerup', () => { from = null; }); c.addEventListener('wheel', mine, { passive: true }); $('#views')?.addEventListener('click', mine); addEventListener('keydown', (e) => { if (/^(w|arrowup|arrowdown|arrowleft|arrowright)$/i.test(e.key) && !sitting && !/INPUT|SELECT/.test(e.target.tagName)) mine(); }); }
 
 // ---------------------------------------------------------------- you
-const held = new Map(); const you = new You({ active: () => (sitting||!!studio)&&!$('#gallery').open, typing: () => !!studio||S.typing, on: (m, v) => { if(studio)return studio.press(m,v); sound.live('you', m, v, true); const n = show.playing ? show.heard(m, v) : null, l = show.notes.get('you') || (show.notes.set('you', []), show.notes.get('you')), x = { t: show.now(), d: 9, m, v }; l.push(x); held.set(m, { n, x, t: performance.now() }); you.refresh(); if (n) onNote({ who: 'you', m, v, d: 0.4 }, sound.ctx.currentTime); }, off: (m) => { const h = held.get(m); if (!h) return;
+const held = new Map();
+const drumMode = () => sitting && INSTRUMENTS[S.mine].sound.drums ? S.mine : null;
+const drums = drumInput(stage, drumMode, hitDrum);
+function hitDrum(m, v = 0.85) {
+  if (!drumMode() || !sound.ctx) return;
+  const x = { t: show.now(), d: 0.12, m, v, drum: true };
+  const notes = (show.notes.get('you') || []).filter(n => n.t + n.d > x.t - 2.2);
+  notes.push(x);
+  show.notes.set('you', notes);
+  drums.flash(m);
+  sound.play('you', x, sound.ctx.currentTime, 1);
+  if (show.playing) show.heard(m, v);
+  onNote({ ...x, who: 'you' }, sound.ctx.currentTime);
+}
+const you = new You({ drumKeys: drums.keys, hit: hitDrum,  active: () => (sitting||!!studio)&&!$('#gallery').open, typing: () => !!studio||S.typing, on: (m, v) => { if(studio)return studio.press(m,v);
+  if(drumMode())return hitDrum(m,v);
+  if(!sitting||!sound.ctx)return;
+  sound.live('you', m, v, true); const n = show.playing ? show.heard(m, v) : null;
+  const x = { t: show.now(), d: 9, m, v };
+  const recent = (show.notes.get('you') || []).filter(q => q.t + q.d > x.t - 2.2);
+  show.notes.set('you', [...recent,x]); held.set(m, { n, x, t: performance.now() }); you.refresh(); if (n) onNote({ who: 'you', m, v, d: 0.4 }, sound.ctx.currentTime); }, off: (m) => { const h = held.get(m); if (!h) return;
   sound.live(h.id||'you', m, 0, false);
   if(h.id)studio?.release?.(m);
    held.delete(m); you.refresh(); const s = (performance.now() - h.t) / 1000; h.x.d = s; if (h.n) h.n.d = Math.max(0.1, s * (show.bpm || 100) / 60); } });
 you.keyboard($('#ivories'),held);
-$('#mine').innerHTML = instruments(S.mine); $('#mine').onchange = (e) => { S.mine = e.target.value; save(); if (sitting) { seat(); if (show.band) show.band.you = { id: 'you', T: { lead: 0.7 }, roles: ['lead'], info: INSTRUMENTS[S.mine] }; } }; $('#sit').onchange = async (e) => { sitting = e.target.checked; if (sitting) await audio(); else for(const m of held.keys())you.off(m); seat(); you.refresh();
+const controls = playerControls(stage, you, held, () => studio?.instrument() || S.mine);
+function resetInput() {
+  for (const m of held.keys()) you.off(m);
+  you.down.clear();
+  show.notes.delete('you');
+  you.octave = startOctave(INSTRUMENTS[S.mine]);
+  you.refresh();
+  controls.update();
+}
+$('#mine').innerHTML = instruments(S.mine); $('#mine').onchange = (e) => { S.mine = e.target.value; resetInput(); save(); if (sitting) { seat(); if (show.band) show.band.you = { id: 'you', T: { lead: 0.7 }, roles: ['lead'], info: INSTRUMENTS[S.mine] }; } }; $('#sit').onchange = async (e) => { sitting = e.target.checked; resetInput(); if (sitting) await audio(); else for(const m of held.keys())you.off(m); seat(); you.refresh();
   $('#eyes').hidden=$('#followPart').hidden=!sitting;
   watch(sitting?'eyes':S.view||'auto');
   if(!$('#midinote').dataset.midi)$('#midinote').textContent=sitting?'Tap a key or play along on your keyboard.':'Turn on Play with the band, then tap the keys or type to join in.';
   if (show.band && !(show.band instanceof Reading)) show.band.you = sitting ? { id: 'you', T: { lead: 0.7 }, roles: ['lead'], info: INSTRUMENTS[S.mine] } : null; e.target.blur(); }; $('#typing').checked = S.typing; $('#typing').onchange = (e) => { S.typing = e.target.checked; save(); e.target.blur(); }; $('#midi').onclick = async () => { $('#midinote').dataset.midi='1'; try { const n = await you.midi(); $('#midinote').textContent = n ? `${n} MIDI ${n > 1 ? 'inputs' : 'input'} connected.` : 'No MIDI keyboard found. It will be picked up when you plug it in.'; } catch (e) { $('#midinote').textContent = e.message; } };
-for (const k of ['names', 'talk']) { $('#' + k).checked = S[k]; $('#' + k).onchange = (e) => { S[k] = e.target.checked; save(); if (!S.talk) { $('#what').textContent = $('#why').textContent = ''; feed.replaceChildren(); } }; }
+for (const k of ['names', 'noteRolls', 'directKeys', 'talk']) { $('#' + k).checked = S[k]; $('#' + k).onchange = (e) => { S[k] = e.target.checked; save(); if (!S.talk) { $('#what').textContent = $('#why').textContent = ''; feed.replaceChildren(); } }; }
 
 // ---------------------------------------------------------------- pictures and lights
 async function visuals() { try { const [{ Art }, { Director }] = await Promise.all([import('./art/art.js'), import('./art/director.js')]); art = new Art({ THREE: H.THREE, R: H.R, scene: H.scene, venues }); await art.ready; director = new Director({ venues, art }); const L = art.list(), cats = [...new Set(L.map((x) => x.category))]; $('#art').innerHTML = '<option value="">None</option>' + cats.map((c) => `<optgroup label="${esc(c)}">${L.filter((x) => x.category === c).map((x) => `<option value="${x.id}">${esc(x.title)}</option>`).join('')}</optgroup>`).join(''); $('#art').onchange = (e) => paint(e.target.value); paint(S.art); light(S.lights); } catch (e) { console.error(e); $('#artnote').textContent = 'Pictures are not available here. Try reloading this page.'; } }
@@ -345,7 +439,7 @@ function workshop(active,learning=false){
   if(active&&!learning)$('#tools .consoleStrip').after(dock);
   else (active?$('#inputDock'):keyParent).append(dock);
   if(!$('#midinote').dataset.midi)$('#midinote').textContent=active?'Play the keys above or type the letters. Z and X shift octaves.':originalHint;
-  you.refresh();
+  controls.update(); you.refresh();
 }
 $('#backHome').onclick=()=>{
   if(studio){

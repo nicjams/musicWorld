@@ -46,6 +46,10 @@ export async function make({ body, group, instrument, info, tone = {}, seed }) {
   const direct = (yaw, e) => V(Math.sin(yaw) * Math.cos(e), Math.sin(e), Math.cos(yaw) * Math.cos(e)), home = (h, x) => [x + S(h) * 0.17, kit.high + 0.12, 0.30, ...(four ? [0.27, -0.27] : [0]).flatMap((q) => [-S(h) * 0.35 + q, 0.10, REACH])];
   const signs = new Signs(), walk = new Walk(), rung = new Set(), room = at.pedal ? 0.22 : rig.size[0] / 2 - 0.35; let X = 0;
   return {
+    notePoint(m) {
+      const b = bars[keyOf(m,0,rig)];
+      return b && set.localToWorld(kit.at(b.x,b.y,b.z));
+    },
     play(step, perf) {
       const { now } = perf, dt = Math.max(0, step), notes = rolled(perf.notes), hits = share.read(notes, now); let w = 0.02, sum = 0.02 * X; for (const n of notes) { const q = 1 + Math.cos(Math.PI * clamp((n.t - now) / 1.1, -1, 1)), o = share.state.oct; w += q; sum += q * -bars[keyOf(n.m, o, rig)].x; } X = lerp(X, clamp(sum / w, -room, room), 1 - Math.exp(-dt * 4));      // the body follows the middle of what is played
       const goals = {}, free = {}; for (const h of ['R', 'L']) {

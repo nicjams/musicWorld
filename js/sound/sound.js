@@ -44,7 +44,11 @@ export class Sound {
       this.recall(v);
     }
     else if (info.sound.kit) { const k = info.sound.kit; v.kit = k; const old = OLD.includes(k), data = old ? await import(`../../instruments/keysStation/js/synths/${k}.js`) : null, kit = old ? null : await loadKit(k), D = data || kit.data; await this.rack.starting; if (kit) this.rack.engines[k] = kit.Engine; await this.rack.module(k); if (this.voices.get(who.id) !== v) return null; const dev = old ? { LEVELS: (await import('../../instruments/keysStation/js/synths/levels.js')).LEVELS[k] } : D; v.data = D; v.levels = dev.LEVELS || {}; v.box = new Voice(this.rack, k, v.amp.in); this.patch(who.id, who.patch ?? this.guess(v)); this.rack.live.set(who.id, v.box); this.recall(v); }
-    else { const s = await this.bank(); if (this.voices.get(who.id) !== v) return null; v.ch = this.free.shift(); if (v.ch === undefined) throw new Error('more than sixteen players'); s.connectChannel(v.amp.in, v.ch); s.midiChannels[v.ch].setDrums(!!info.sound.drums); this.program(v, tone.gm ?? info.sound.gm); this.cc(v, 101, 0); this.cc(v, 100, 0); this.cc(v, 6, 12); this.cc(v, 7, 110); this.cc(v, 91, 0); this.cc(v, 93, 0); v.db = 13; v.amp.trim.gain.value = 10 ** (13 / 20); this.recall(v); } return v;
+    else { const s = await this.bank(); if (this.voices.get(who.id) !== v) return null; v.ch = this.free.shift(); if (v.ch === undefined) throw new Error('more than sixteen players'); s.connectChannel(v.amp.in, v.ch); s.midiChannels[v.ch].setDrums(!!info.sound.drums); this.program(v, tone.gm ?? info.sound.gm); this.cc(v, 101, 0); this.cc(v, 100, 0); this.cc(v, 6, 12); this.cc(v, 7, 110); this.cc(v, 91, 0); this.cc(v, 93, 0); v.db = 13; v.amp.trim.gain.value = 10 ** (13 / 20); this.recall(v); }
+    if (this.voices.get(who.id) !== v) return null;
+    for (const [m, velocity] of v.pendingKeys || []) this.live(who.id, m, velocity);
+    delete v.pendingKeys;
+    return v;
   }
   program(v, n) { v.gm = n; this.synth.programChange(v.ch, n); }
   guess(v) { const role = v.who.roles?.[0] || 'chords', name = { steinway: 'piano', rhodes: 'rhodes', hammond: 'organ' }[v.kit] || ''; return OLD.includes(v.kit) ? fits(v.kit, v.data, LIKE[role] ?? 4, name) : 0; }
@@ -67,9 +71,16 @@ export class Sound {
     s.noteOn(ch, key, n.art === 'mute' ? Math.round(vel * 0.8) : vel, o); s.noteOff(ch, key, { time: at + (n.art === 'mute' ? Math.min(d, 0.07) : d) }); if (!n.under) v.last = m; v.until = Math.max(v.until, at + d);
   }
   /** Notes from a person at the keyboard: down and up as they come. */
-  live(id, m, v, on = true) { const x = this.voices.get(id); if (!x) return; const t = this.ctx.currentTime; if (x.engine) x.engine.live(m, v, on); else if (x.box) x.box.send(on ? { k: 'on', n: m, v } : { k: 'off', n: m }); else if (on) this.synth.noteOn(x.ch, m + (x.who.info.sound.up || 0), Math.round(127 * v)); else this.synth.noteOff(x.ch, m + (x.who.info.sound.up || 0)); if (on) x.amp.note(t, v); }
+  live(id, m, v, on = true) { const x = this.voices.get(id); if (!x) return;
+    // A keyboard module or sound bank can still be loading when the first key goes down.
+    if (!x.engine && !x.box && x.ch === undefined) {
+      if (on) (x.pendingKeys ||= new Map()).set(m, v);
+      else x.pendingKeys?.delete(m);
+      return;
+    }
+    const t = this.ctx.currentTime; if (x.engine) x.engine.live(m, v, on); else if (x.box) x.box.send(on ? { k: 'on', n: m, v } : { k: 'off', n: m }); else if (on) this.synth.noteOn(x.ch, m + (x.who.info.sound.up || 0), Math.round(127 * v)); else this.synth.noteOff(x.ch, m + (x.who.info.sound.up || 0)); if (on) x.amp.note(t, v); }
   tempo(bpm) { for (const v of this.voices.values()) v.amp.tempo(bpm); for (const v of this.voices.values()) v.box?.send({ k: 'bpm', v: bpm }); }
-  hush() { for (const v of this.voices.values()) { if (v.engine) v.engine.hush(); else if (v.box) { v.box.send({ k: 'flush' }); } else if (v.ch !== undefined) { this.synth.controllerChange(v.ch, 120, 0); this.synth.pitchWheel(v.ch, 8192); } } }
+  hush() { for (const v of this.voices.values()) { v.pendingKeys?.clear(); if (v.engine) v.engine.hush(); else if (v.box) { v.box.send({ k: 'flush' }); } else if (v.ch !== undefined) { this.synth.controllerChange(v.ch, 120, 0); this.synth.pitchWheel(v.ch, 8192); } } }
   mix(id, x, g) { const v = this.voices.get(id); if (v) v.amp.place(x, v.gain * g); }
 }
 void KIT;

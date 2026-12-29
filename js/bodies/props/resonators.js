@@ -86,7 +86,7 @@ export function make({body,group,instrument,seed}){
   }
   const mallets=[-1,1].map(()=>[add(new T.CylinderGeometry(.007,.007,.205),wood,0,0,0),add(new T.SphereGeometry(.023,12,10),felt,0,0,0)]);
   const target=m=>spots[Math.floor((m%12)*spots.length/12)];
-  return {play(dt,perf){
+  return {notePoint:m=>group.localToWorld(target(m).clone()),play(dt,perf){
     const goals=['L','R'].map((h,i)=>{
       const s=S(h);
       const hit=perf.notes.find(n=>Math.abs(n.t-perf.now)<.4&&(target(n.m).x<0?-1:1)===s);

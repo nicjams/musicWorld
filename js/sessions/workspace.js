@@ -73,6 +73,7 @@ export async function workspace({stage,sound,show,camera,cam,you,held,options,ta
   }
   const session=learning?lesson(api,config.item,config.instrument):recorder(api,config.project||newProject(),config.mode);
   return {
+    instrument: () => stage.list[session.current()]?.instrument,
     tick:session.tick,
     press(m,v){
       const i=session.current();

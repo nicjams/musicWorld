@@ -40,6 +40,7 @@ export async function make({ body, group, info, seed }) {
     const w = Math.min(0.55, (b.t - (a?.t ?? now - 1)) * 0.8), u = smooth((now - b.t + 0.03 + w) / w); return A.map((x, k) => lerp(x, b.p[k], u) + (k > 1 ? s * 0.02 * Math.sin(Math.PI * u) * Math.min(1, Math.abs(b.p[0] - A[0]) / 0.08) : 0));
   }
   return {
+    notePoint: m => held.o.localToWorld(v3(harp.spot(stringFor(m),1))),
     hands: [H.L, H.R],
     play(dt, perf) {
       const g = perf.gesture, { now } = perf; share(perf.notes, now); const T = [place(0, now), place(1, now)], reach = clamp((0.46 - Math.min(T[0][0], T[1][0])) / 0.3), un = (p) => p && v3(p).applyAxisAngle(V(0, 1, 0), -TURN);

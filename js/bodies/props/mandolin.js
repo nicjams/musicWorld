@@ -24,6 +24,7 @@ export async function make({ body, group, tone = {}, seed }) {
   const g = await cached('mandolin', build), { scale, lines, horn, tail, back } = g.userData, w = body.o.build, held = new Held(group, g), L = new Grip(body, 'L'), R = new Grip(body, 'R'), geo = frets(scale, lines, 0.0045), strap = new Strap(group, tone.strap || '#4a2a1a', { build: w, wide: 0.03 }), spot = 0.068; pickMesh(R, '#8a4a1c');
   const score = new Score({ open: [55, 62, 69, 76], top: 17, fing: [1, 2, 2, 3, 3, 4], home: 2, loose: 0.02, stay: 0.4 });
   return {
+    notePoint: m => score.notePoint(m,held,geo),
     hands: [L, R],
     play(dt, perf) {
       const g = perf.gesture, up = swell(g, 'raise'), lift = 0.42 + 0.45 * up + 0.06 * swell(g, 'nod') + 0.06 * (hash(seed) - 0.5); stance(body, perf, seed, { lean: 0.02, foot: 'R', twist: -0.05 }); score.read(perf);

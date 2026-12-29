@@ -19,6 +19,7 @@ async function continuum({ body, group, info, seed }) {
   });
   const signs = new Signs(), AT = { R: x(69), L: x(48) }, I = 1;                   // it is played with the middle finger, the others stay near
   return {
+    notePoint: m => body.group.parent.localToWorld(kit.at(x(m),0,DEEP/2)),
     play(dt, perf) {
       const { now } = perf, hits = share.read(perf.notes, now), goals = {}, free = {}, touches = []; for (const h of ['R', 'L']) {
         const own = hits.filter((n) => n.h === h), [a, b] = pair(own, now), end = a ? a.t + a.d : -9, off = Math.min(9, now - end), till = b ? b.t - now : 9, gap = a && b ? b.t - a.t : 9;
