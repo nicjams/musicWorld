@@ -6,7 +6,10 @@ import {INSTRUMENTS as library} from '../instruments.js';
 export async function workspace({stage,sound,show,camera,cam,you,held,options,tags,voices},kind,config){
   const $=s=>document.querySelector(s),root=$('#tools'),learning=kind==='learn';
   const now=()=>sound.ctx.currentTime;
+  const clicks=new Set();
   function hush(){
+    for(const click of clicks)click.disconnect();
+    clicks.clear();
     for(const m of held.keys())you.off(m);
     you.down.clear();sound.hush();show.notes.clear();
   }
@@ -45,6 +48,7 @@ export async function workspace({stage,sound,show,camera,cam,you,held,options,ta
     },
     click(t,strong){
       const ctx=sound.ctx,o=ctx.createOscillator(),g=ctx.createGain();
+      clicks.add(o);o.onended=()=>clicks.delete(o);
       o.frequency.value=strong?1280:850;
       g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.0001,t+.055);
       o.connect(g).connect(sound.out);o.start(t);o.stop(t+.06);

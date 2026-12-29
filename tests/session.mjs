@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {Loop,newProject} from '../js/sessions/loop.js';
-import {lessonBars} from '../js/sessions/lesson.js';
+import {lesson,lessonBars} from '../js/sessions/lesson.js';
 import {loopMidi} from '../js/mind/export-midi.js';
 import {SONGS} from '../data/originals.js';
 import {INSTRUMENTS} from '../js/instruments.js';
@@ -49,3 +49,62 @@ host.push({k:'on',n:60,v:.72,t:0});
 for(let i=0;i<20;i++)host.process(buf,right,i*128/48000);
 assert(host.peak>.00001);
 console.log('Rhodes plays after an immediate session reset');
+
+// Use a simulated audio clock, including input between animation frames.
+{
+  const fields={select:{value:.75,blur(){}}},clicks=[],demo=[];
+  const root={querySelector:s=>fields[s]??={}};
+  const song=SONGS[0],instrument=song.instruments[0];
+  let clock=0;
+  const session=lesson({root,library:INSTRUMENTS,now:()=>clock,keyboard(){},hush(){},
+    play:(_,n,t,sec)=>demo.push({n,t,sec}),click:(t,strong)=>clicks.push({t,strong})},song,instrument);
+  const beats=clicks.length/2,sec=60/song.bpm/.75;
+  assert.equal(demo.length,lessonBars(song,INSTRUMENTS[instrument])[0].notes.length);
+  assert(demo.length>1&&beats>=2);
+  for(const [i,c] of clicks.entries()){
+    assert(Math.abs(c.t-clicks[0].t-i*sec)<1e-7);
+    assert.equal(c.strong,i%beats===0);
+  }
+  const turn=()=>clicks[beats].t;
+  function finish(){
+    clock=turn()+beats*demo[0].sec+.01;
+    session.tick();
+    return fields.progress.value;
+  }
+  function retry(){
+    clicks.length=demo.length=0;
+    fields['[data-demo]'].onclick();
+  }
+  clock=clicks[0].t;session.tick();
+  assert.match(fields['.feedback'].textContent,/Count in/);
+  for(const {n} of demo)session.press(n.m);
+  assert.equal(finish(),0);
+  assert.match(fields['.notes'].innerHTML,/missed/);
+  retry();
+  clock=turn();
+  for(const {n} of demo)session.press(n.m);
+  assert.equal(finish(),0);
+  assert.match(fields['.feedback'].textContent,/extra/);
+  retry();
+  for(const [i,{n}] of demo.entries()){
+    clock=turn()+n.t*sec+(i===0?.22*sec:0);
+    session.press(n.m);
+  }
+  assert.equal(finish(),0);
+  assert.match(fields['.notes'].innerHTML,/late/);
+  retry();
+  for(const [i,{n}] of demo.entries()){
+    clock=turn()+n.t*sec;
+    session.press(n.m+(i===0?1:0));
+  }
+  assert.equal(finish(),0);
+  assert.match(fields['.notes'].innerHTML,/wrong/);
+  retry();
+  for(const {n} of demo){
+    clock=turn()+n.t*sec+.025;
+    session.press(n.m);
+  }
+  assert.equal(finish(),1);
+  assert.match(fields['.feedback'].textContent,/Bar complete/);
+  session.dispose();
+}

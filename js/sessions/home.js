@@ -38,7 +38,7 @@ export function menu({run,options,preview,draft}){
     screen(`<h1>${title}</h1><label>Instrument<select data-inst>${options()}</select></label>
       <label>${learn?'Song':'Band'}<select data-item>${songs}</select></label>
       ${learn?'':'<label>Venue<select data-room-choice>'+[...studios,...WILD].map(v=>'<option value="'+v.id+'">'+v.name+'</option>').join('')+'</select></label>'}
-      <p>${learn?'Listen to one bar at a time. Play the highlighted notes on screen, with the letter keys or with MIDI.':'You’ll start on stage looking down at your instrument. Use the You tab to follow a part or connect MIDI.'}</p>
+      <p>${learn?'Listen once, then count along with the clicks. Play the bar in time on screen, with letter keys or with MIDI.':'You’ll start on stage looking down at your instrument. Use the You tab to follow a part or connect MIDI.'}</p>
       <button class="begin">${learn?'Start learning':'Join the band'} ↗</button>`);
     if(!learn)$('[data-item]').onchange=e=>{
       const room=list[+e.target.value].id;
@@ -58,7 +58,7 @@ export function menu({run,options,preview,draft}){
   };
   const steps=[
     ['front','Meet the band','Watch a performance starts a live set with art that reacts to each note. Drag the scene to look around. Pick Follow the music to put the camera back on the soloist.','launch'],
-    ['hands','Learn a melody','Pick a song and instrument. Hear bar demonstrates the phrase. Play the lit keys in order, then hide the hints and try from memory.','learn'],
+    ['hands','Learn a melody','Pick a song and instrument. Hear one bar, count in, then play it back. Check your timing or hide the hints to play from memory.','learn'],
     ['stage','Join the group','Choose a band and take your place on stage. Type A through K for the white keys, W, E, T, Y and U for sharps. Z and X change octave.','perform'],
     ['wide','Build a loop','Set your tempo and track order. After four clicks, play one loop per track. Layer another part in Walk around, adjust notes in the MIDI editor, then export your loop.','record']
   ];
